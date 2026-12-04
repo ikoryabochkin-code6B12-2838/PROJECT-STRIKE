@@ -11,6 +11,9 @@ var timer_label: Label
 var player: CharacterBody3D
 var score := 0
 var targets_destroyed := 0
+var shots_fired := 0
+var crosshair_label: Label
+var hitmarker_time := 0.0
 var time_left := ROUND_LENGTH
 var round_finished := false
 var result_overlay: ColorRect
@@ -24,6 +27,10 @@ func _ready() -> void:
     add_child(inventory)
 
 func _process(delta: float) -> void:
+    if hitmarker_time > 0.0:
+        hitmarker_time -= delta
+        if hitmarker_time <= 0.0 and is_instance_valid(crosshair_label):
+            crosshair_label.add_theme_color_override("font_color", Color(0.8, 1.0, 0.82))
     if round_finished or get_tree().paused:
         return
     time_left = maxf(0.0, time_left - delta)
@@ -183,13 +190,13 @@ func _build_hud() -> void:
     ammo_label.add_theme_font_size_override("font_size", 25)
     ammo_label.add_theme_color_override("font_color", Color(0.9, 1.0, 0.88))
     layer.add_child(ammo_label)
-    var crosshair := Label.new()
-    crosshair.text = "+"
-    crosshair.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-    crosshair.position = Vector2(-8, -17)
-    crosshair.add_theme_font_size_override("font_size", 30)
-    crosshair.add_theme_color_override("font_color", Color(0.8, 1.0, 0.82))
-    layer.add_child(crosshair)
+    crosshair_label = Label.new()
+    crosshair_label.text = "+"
+    crosshair_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+    crosshair_label.position = Vector2(-8, -17)
+    crosshair_label.add_theme_font_size_override("font_size", 30)
+    crosshair_label.add_theme_color_override("font_color", Color(0.8, 1.0, 0.82))
+    layer.add_child(crosshair_label)
     var fire_button := Button.new()
     fire_button.text = "FIRE"
     fire_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -227,13 +234,20 @@ func _on_ammo_changed(current: int, reserve: int) -> void:
     ammo_label.text = "%02d / %03d" % [current, reserve]
 
 func _on_shot_fired(hit: bool) -> void:
+    shots_fired += 1
     if hit:
         score += 1
-        status_label.text = "ПОПАДАНИЯ: %d   •   ЦЕЛИ: %d" % [score, targets_destroyed]
+        hitmarker_time = 0.16
+        crosshair_label.add_theme_color_override("font_color", Color(0.35, 1.0, 0.48))
+    _update_match_stats()
 
 func _on_target_destroyed() -> void:
     targets_destroyed += 1
-    status_label.text = "ПОПАДАНИЯ: %d   •   ЦЕЛИ: %d" % [score, targets_destroyed]
+    _update_match_stats()
+
+func _update_match_stats() -> void:
+    var accuracy := int(round(float(score) / maxf(1.0, float(shots_fired)) * 100.0))
+    status_label.text = "ПОПАДАНИЯ: %d   •   ЦЕЛИ: %d   •   ТОЧНОСТЬ: %d%%" % [score, targets_destroyed, accuracy]
 
 func _toggle_pause() -> void:
     if round_finished:
@@ -253,7 +267,7 @@ func _finish_round() -> void:
     round_finished = true
     player.set_physics_process(false)
     player.set_process_unhandled_input(false)
-    _show_overlay("ВРЕМЯ ВЫШЛО", "Попаданий: %d   •   уничтожено целей: %d" % [score, targets_destroyed], "ИГРАТЬ СНОВА", _restart_round)
+    _show_overlay("ВРЕМЯ ВЫШЛО", "Попаданий: %d   •   целей: %d   •   точность: %d%%" % [score, targets_destroyed, int(round(float(score) / maxf(1.0, float(shots_fired)) * 100.0))], "ИГРАТЬ СНОВА", _restart_round)
 
 func _restart_round() -> void:
     get_tree().paused = false
