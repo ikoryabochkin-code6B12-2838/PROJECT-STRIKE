@@ -43,6 +43,15 @@ jobs:
           export/android/debug_keystore_pass = "android"
           EOF
 
+      - name: Validate game source files
+        shell: bash
+        run: |
+          test -f project.godot
+          test -f scenes/main.tscn
+          test -f scripts/main.gd
+          test -f scripts/player.gd
+          test -f scripts/target.gd
+
       - name: Export Godot project
         id: export
         uses: firebelley/godot-export@v8.0.0
