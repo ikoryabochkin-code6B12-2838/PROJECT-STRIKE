@@ -19,10 +19,10 @@ func _ready() -> void:
     rig = Node3D.new()
     viewport.add_child(rig)
     var camera := Camera3D.new()
-    camera.position = Vector3(0, 1.18, 4.5)
-    camera.fov = 34.0
+    camera.position = Vector3(0, 1.02, 4.35)
+    camera.fov = 32.0
     camera.current = true
-    camera.look_at(Vector3(0, 1.02, 0), Vector3.UP)
+    camera.look_at(Vector3(0, 0.96, 0), Vector3.UP)
     rig.add_child(camera)
     var key_light := DirectionalLight3D.new()
     key_light.rotation_degrees = Vector3(-28, -24, 0)
@@ -40,9 +40,19 @@ func _ready() -> void:
     rim.light_energy = 2.4
     rim.omni_range = 5.0
     rig.add_child(rim)
-    operator = Node3D.new()
+    var model_scene := load("res://assets/infantry-soldier.glb") as PackedScene
+    if model_scene == null:
+        push_error("Menu operator model is missing: res://assets/infantry-soldier.glb")
+        return
+    operator = model_scene.instantiate() as Node3D
+    if operator == null:
+        push_error("Imported operator root is not Node3D")
+        return
+    operator.name = "InfantrySoldier"
+    operator.position = Vector3(0, 0.0, 0)
+    operator.scale = Vector3.ONE
     rig.add_child(operator)
-    _build_operator()
+    _play_idle_animation(operator)
     var floor := MeshInstance3D.new()
     var disc := CylinderMesh.new()
     disc.top_radius = 0.95
@@ -52,6 +62,24 @@ func _ready() -> void:
     floor.position.y = 0.035
     floor.material_override = _mat(Color(0.025, 0.075, 0.085), 0.35, 0.5)
     rig.add_child(floor)
+
+func _play_idle_animation(root: Node) -> void:
+    var player := _find_animation_player(root)
+    if player == null:
+        return
+    for animation_name in player.get_animation_list():
+        if String(animation_name).to_lower().contains("idle"):
+            player.play(animation_name)
+            return
+
+func _find_animation_player(node: Node) -> AnimationPlayer:
+    if node is AnimationPlayer:
+        return node as AnimationPlayer
+    for child in node.get_children():
+        var found := _find_animation_player(child)
+        if found != null:
+            return found
+    return null
 
 func _mat(color: Color, roughness: float = 0.7, metallic: float = 0.0) -> StandardMaterial3D:
     var m := StandardMaterial3D.new()
