@@ -10,8 +10,8 @@ var status_label: Label
 var timer_label: Label
 var player: CharacterBody3D
 var score := 0
-var targets_destroyed := 0
-var shots_fired := 0
+var targets_activated := 0
+var pulses_sent := 0
 var crosshair_label: Label
 var hitmarker_time := 0.0
 var time_left := ROUND_LENGTH
@@ -151,7 +151,7 @@ func _spawn_targets() -> void:
         var target := StaticBody3D.new()
         target.set_script(TARGET_SCRIPT)
         target.position = pos
-        target.destroyed.connect(_on_target_destroyed)
+        target.activated.connect(_on_target_activated)
         add_child(target)
 
 func _spawn_player() -> void:
@@ -165,7 +165,7 @@ func _build_hud() -> void:
     layer.name = "HUD"
     add_child(layer)
     var title := Label.new()
-    title.text = "PROJECT STRIKE  •  TRAINING"
+    title.text = "PROJECT STRIKE  •  SCAN ARENA"
     title.position = Vector2(22, 16)
     title.add_theme_font_size_override("font_size", 18)
     title.add_theme_color_override("font_color", Color(0.82, 0.94, 0.88))
@@ -198,12 +198,12 @@ func _build_hud() -> void:
     crosshair_label.add_theme_color_override("font_color", Color(0.8, 1.0, 0.82))
     layer.add_child(crosshair_label)
     var fire_button := Button.new()
-    fire_button.text = "FIRE"
+    fire_button.text = "SCAN"
     fire_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
     fire_button.position = Vector2(-115, -170)
     fire_button.size = Vector2(94, 76)
     fire_button.add_theme_font_size_override("font_size", 18)
-    fire_button.pressed.connect(player.shoot)
+    fire_button.pressed.connect(player.scan_pulse)
     layer.add_child(fire_button)
     var jump_button := Button.new()
     jump_button.text = "JUMP"
@@ -214,11 +214,11 @@ func _build_hud() -> void:
     jump_button.pressed.connect(player.jump)
     layer.add_child(jump_button)
     var reload_button := Button.new()
-    reload_button.text = "RELOAD"
+    reload_button.text = "RECHARGE"
     reload_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
     reload_button.position = Vector2(-220, -88)
     reload_button.size = Vector2(92, 48)
-    reload_button.pressed.connect(player.reload_weapon)
+    reload_button.pressed.connect(player.recharge_scanner)
     layer.add_child(reload_button)
     var pause_button := Button.new()
     pause_button.text = "Ⅱ"
@@ -227,27 +227,27 @@ func _build_hud() -> void:
     pause_button.size = Vector2(44, 42)
     pause_button.pressed.connect(_toggle_pause)
     layer.add_child(pause_button)
-    player.ammo_changed.connect(_on_ammo_changed)
-    player.shot_fired.connect(_on_shot_fired)
+    player.battery_changed.connect(_on_battery_changed)
+    player.pulse_sent.connect(_on_pulse_sent)
 
-func _on_ammo_changed(current: int, reserve: int) -> void:
+func _on_battery_changed(current: int, reserve: int) -> void:
     ammo_label.text = "%02d / %03d" % [current, reserve]
 
-func _on_shot_fired(hit: bool) -> void:
-    shots_fired += 1
+func _on_pulse_sent(hit: bool) -> void:
+    pulses_sent += 1
     if hit:
         score += 1
         hitmarker_time = 0.16
         crosshair_label.add_theme_color_override("font_color", Color(0.35, 1.0, 0.48))
     _update_match_stats()
 
-func _on_target_destroyed() -> void:
-    targets_destroyed += 1
+func _on_target_activated() -> void:
+    targets_activated += 1
     _update_match_stats()
 
 func _update_match_stats() -> void:
-    var accuracy := int(round(float(score) / maxf(1.0, float(shots_fired)) * 100.0))
-    status_label.text = "ПОПАДАНИЯ: %d   •   ЦЕЛИ: %d   •   ТОЧНОСТЬ: %d%%" % [score, targets_destroyed, accuracy]
+    var accuracy := int(round(float(score) / maxf(1.0, float(pulses_sent)) * 100.0))
+    status_label.text = "МЕТКИ: %d   •   ЦЕЛИ АКТИВИРОВАНЫ: %d   •   ТОЧНОСТЬ: %d%%" % [score, targets_activated, accuracy]
 
 func _toggle_pause() -> void:
     if round_finished:
@@ -267,7 +267,7 @@ func _finish_round() -> void:
     round_finished = true
     player.set_physics_process(false)
     player.set_process_unhandled_input(false)
-    _show_overlay("ВРЕМЯ ВЫШЛО", "Попаданий: %d   •   целей: %d   •   точность: %d%%" % [score, targets_destroyed, int(round(float(score) / maxf(1.0, float(shots_fired)) * 100.0))], "ИГРАТЬ СНОВА", _restart_round)
+    _show_overlay("ВРЕМЯ ВЫШЛО", "Метки: %d   •   активировано целей: %d   •   точность: %d%%" % [score, targets_activated, int(round(float(score) / maxf(1.0, float(pulses_sent)) * 100.0))], "ИГРАТЬ СНОВА", _restart_round)
 
 func _restart_round() -> void:
     get_tree().paused = false
