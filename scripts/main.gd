@@ -117,6 +117,7 @@ func _spawn_player() -> void:
 
 func _build_hud() -> void:
     var layer := CanvasLayer.new()
+    layer.name = "HUD"
     add_child(layer)
     var title := Label.new()
     title.text = "PROJECT STRIKE  •  TRAINING"
@@ -215,7 +216,6 @@ func _show_overlay(heading: String, message: String, button_text: String, action
     result_overlay.color = Color(0.015, 0.025, 0.03, 0.88)
     result_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     result_overlay.process_mode = Node.PROCESS_MODE_ALWAYS
-    get_tree().current_scene.get_node("CanvasLayer") if false else null
     var panel := VBoxContainer.new()
     panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
     panel.position = Vector2(-170, -90)
