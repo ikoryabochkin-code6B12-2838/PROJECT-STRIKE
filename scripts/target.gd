@@ -9,11 +9,13 @@ var respawn_time := 0.0
 var mesh_node: MeshInstance3D
 var ring_node: MeshInstance3D
 var start_x := 0.0
+var start_y := 0.0
 var movement_phase := 0.0
 var active := true
 
 func _ready() -> void:
     start_x = position.x
+    start_y = position.y
     movement_phase = randf_range(0.0, TAU)
     add_to_group("scan_targets")
 
@@ -72,7 +74,9 @@ func register_scan() -> void:
         activated.emit()
 
 func _process(delta: float) -> void:
-    position.x = start_x + sin(Time.get_ticks_msec() * 0.0008 + movement_phase) * 1.15
+    var phase := Time.get_ticks_msec() * 0.0008 + movement_phase
+    position.x = start_x + sin(phase) * 1.15
+    position.y = start_y + sin(phase * 1.4) * 0.12
     ring_node.rotation.y += delta * 0.9
     if respawn_time > 0.0:
         respawn_time -= delta
