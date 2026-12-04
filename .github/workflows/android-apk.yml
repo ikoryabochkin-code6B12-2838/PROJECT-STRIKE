@@ -16,6 +16,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Fetch menu character and background assets
+        shell: bash
+        run: |
+          mkdir -p assets
+          curl -fL --retry 3 --retry-delay 2 "https://vinish-models.pages.dev/soldiers/infantry-soldier.glb" -o assets/infantry-soldier.glb
+          test -s assets/infantry-soldier.glb
+          base64 -d assets/menu_background.jpg.b64 > assets/menu_background.jpg
+          test -s assets/menu_background.jpg
+          file assets/infantry-soldier.glb assets/menu_background.jpg
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
