@@ -58,6 +58,7 @@ func apply_damage(amount: float) -> void:
             if child is CollisionShape3D:
                 child.set_deferred("disabled", true)
         respawn_time = 2.5
+        destroyed.emit()
 
 func _process(delta: float) -> void:
     position.x = start_x + sin(Time.get_ticks_msec() * 0.0008 + movement_phase) * 1.15
