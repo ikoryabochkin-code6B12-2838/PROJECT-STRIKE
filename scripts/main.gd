@@ -19,6 +19,11 @@ var hitmarker_time := 0.0
 var time_left := ROUND_LENGTH
 var round_finished := false
 var result_overlay: ColorRect
+var front_menu: ColorRect
+var match_started := false
+var selected_team := "СИНИЙ ОТРЯД"
+var selected_mode := "RUSH"
+var mode_label: Label
 
 func _ready() -> void:
     _build_world()
@@ -27,13 +32,16 @@ func _ready() -> void:
     _build_hud()
     var inventory := SKIN_INVENTORY.new()
     add_child(inventory)
+    player.set_physics_process(false)
+    player.set_process_unhandled_input(false)
+    _build_front_menu()
 
 func _process(delta: float) -> void:
     if hitmarker_time > 0.0:
         hitmarker_time -= delta
         if hitmarker_time <= 0.0 and is_instance_valid(crosshair_label):
             crosshair_label.add_theme_color_override("font_color", Color(0.8, 1.0, 0.82))
-    if round_finished or get_tree().paused:
+    if not match_started or round_finished or get_tree().paused:
         return
     time_left = maxf(0.0, time_left - delta)
     timer_label.text = _format_time(time_left)
@@ -167,13 +175,13 @@ func _build_hud() -> void:
     layer.name = "HUD"
     add_child(layer)
     var title := Label.new()
-    title.text = "PROJECT STRIKE  •  SCAN ARENA"
+    title.text = "PROJECT STRIKE"
     title.position = Vector2(22, 16)
     title.add_theme_font_size_override("font_size", 18)
     title.add_theme_color_override("font_color", Color(0.82, 0.94, 0.88))
     layer.add_child(title)
     status_label = Label.new()
-    status_label.text = "МЕТКИ: 0   •   ЦЕЛИ: 0   •   WASD — движение   •   SHIFT — бег   •   SPACE — прыжок"
+    status_label.text = "МЕТКИ: 0   •   ЦЕЛИ: 0   •   РЕЖИМ: RUSH"
     status_label.position = Vector2(22, 46)
     status_label.add_theme_font_size_override("font_size", 13)
     status_label.add_theme_color_override("font_color", Color(0.72, 0.82, 0.8))
@@ -200,7 +208,7 @@ func _build_hud() -> void:
     crosshair_label.add_theme_color_override("font_color", Color(0.8, 1.0, 0.82))
     layer.add_child(crosshair_label)
     var scan_button := Button.new()
-    scan_button.text = "SCAN"
+    scan_button.text = "PULSE"
     scan_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
     scan_button.position = Vector2(-115, -170)
     scan_button.size = Vector2(94, 76)
@@ -314,3 +322,118 @@ func _show_overlay(heading: String, message: String, button_text: String, action
         layer.name = "OverlayLayer"
         add_child(layer)
     layer.add_child(result_overlay)
+
+func _menu_button(parent: Control, text_value: String, size_value: Vector2) -> Button:
+    var button := Button.new()
+    button.text = text_value
+    button.custom_minimum_size = size_value
+    button.add_theme_font_size_override("font_size", 18)
+    var normal := StyleBoxFlat.new()
+    normal.bg_color = Color(0.10, 0.16, 0.19, 0.96)
+    normal.border_color = Color(0.22, 0.72, 0.68, 0.9)
+    normal.set_border_width_all(1)
+    normal.set_corner_radius_all(8)
+    normal.content_margin_left = 14
+    normal.content_margin_right = 14
+    var hover := normal.duplicate() as StyleBoxFlat
+    hover.bg_color = Color(0.13, 0.28, 0.29, 1.0)
+    button.add_theme_stylebox_override("normal", normal)
+    button.add_theme_stylebox_override("hover", hover)
+    button.add_theme_stylebox_override("pressed", hover)
+    parent.add_child(button)
+    return button
+
+func _build_front_menu() -> void:
+    var layer := get_node("HUD") as CanvasLayer
+    front_menu = ColorRect.new()
+    front_menu.name = "FrontMenu"
+    front_menu.color = Color(0.015, 0.025, 0.035, 0.94)
+    front_menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    front_menu.mouse_filter = Control.MOUSE_FILTER_STOP
+    layer.add_child(front_menu)
+    var panel := VBoxContainer.new()
+    panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+    panel.position = Vector2(-250, -285)
+    panel.size = Vector2(500, 570)
+    panel.add_theme_constant_override("separation", 13)
+    front_menu.add_child(panel)
+    var eyebrow := Label.new()
+    eyebrow.text = "TACTICAL TRAINING SIMULATOR"
+    eyebrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    eyebrow.add_theme_font_size_override("font_size", 13)
+    eyebrow.add_theme_color_override("font_color", Color(0.30, 0.88, 0.78))
+    panel.add_child(eyebrow)
+    var heading := Label.new()
+    heading.text = "PROJECT STRIKE"
+    heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    heading.add_theme_font_size_override("font_size", 38)
+    heading.add_theme_color_override("font_color", Color(0.92, 0.97, 0.96))
+    panel.add_child(heading)
+    var subtitle := Label.new()
+    subtitle.text = "ВЫБЕРИ СТОРОНУ И РЕЖИМ ТРЕНИРОВКИ"
+    subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    subtitle.add_theme_font_size_override("font_size", 13)
+    subtitle.add_theme_color_override("font_color", Color(0.62, 0.72, 0.74))
+    panel.add_child(subtitle)
+    var team_title := Label.new()
+    team_title.text = "ВЫБОР СТОРОНЫ"
+    team_title.add_theme_font_size_override("font_size", 15)
+    panel.add_child(team_title)
+    var teams := HBoxContainer.new()
+    teams.add_theme_constant_override("separation", 12)
+    panel.add_child(teams)
+    var blue := _menu_button(teams, "СИНИЙ ОТРЯД", Vector2(235, 58))
+    var amber := _menu_button(teams, "ЯНТАРНЫЙ ОТРЯД", Vector2(235, 58))
+    blue.pressed.connect(func(): _select_team("СИНИЙ ОТРЯД", blue, amber))
+    amber.pressed.connect(func(): _select_team("ЯНТАРНЫЙ ОТРЯД", amber, blue))
+    var mode_title := Label.new()
+    mode_title.text = "РЕЖИМЫ"
+    mode_title.add_theme_font_size_override("font_size", 15)
+    panel.add_child(mode_title)
+    var modes := GridContainer.new()
+    modes.columns = 2
+    modes.add_theme_constant_override("h_separation", 12)
+    modes.add_theme_constant_override("v_separation", 10)
+    panel.add_child(modes)
+    for mode_name in ["RUSH", "REACTION", "SPRAY", "PREFIRE"]:
+        var mode_button := _menu_button(modes, mode_name, Vector2(235, 54))
+        mode_button.pressed.connect(func(): _select_mode(mode_name))
+    mode_label = Label.new()
+    mode_label.text = "ВЫБРАНО: СИНИЙ ОТРЯД  •  RUSH"
+    mode_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    mode_label.add_theme_font_size_override("font_size", 14)
+    mode_label.add_theme_color_override("font_color", Color(0.45, 0.91, 0.78))
+    panel.add_child(mode_label)
+    var start := _menu_button(panel, "НАЧАТЬ ТРЕНИРОВКУ  →", Vector2(480, 66))
+    start.add_theme_font_size_override("font_size", 21)
+    start.pressed.connect(_start_match)
+    var foot := Label.new()
+    foot.text = "WASD / ДЖОЙСТИК — ДВИЖЕНИЕ     •     PULSE — МЕТКА"
+    foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    foot.add_theme_font_size_override("font_size", 11)
+    foot.add_theme_color_override("font_color", Color(0.48, 0.57, 0.59))
+    panel.add_child(foot)
+
+func _select_team(team: String, selected: Button, other: Button) -> void:
+    selected_team = team
+    selected.add_theme_color_override("font_color", Color(0.35, 1.0, 0.78))
+    other.add_theme_color_override("font_color", Color(0.88, 0.92, 0.92))
+    _refresh_menu_selection()
+
+func _select_mode(mode_name: String) -> void:
+    selected_mode = mode_name
+    _refresh_menu_selection()
+
+func _refresh_menu_selection() -> void:
+    if is_instance_valid(mode_label):
+        mode_label.text = "ВЫБРАНО: %s  •  %s" % [selected_team, selected_mode]
+
+func _start_match() -> void:
+    if is_instance_valid(front_menu):
+        front_menu.queue_free()
+    match_started = true
+    player.set_physics_process(true)
+    player.set_process_unhandled_input(true)
+    status_label.text = "МЕТКИ: 0   •   ЦЕЛИ: 0   •   РЕЖИМ: %s" % selected_mode
+    if not OS.has_feature("mobile"):
+        Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
