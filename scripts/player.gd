@@ -188,6 +188,10 @@ func shoot() -> void:
     ammo_changed.emit(ammo, reserve_ammo)
     shot_fired.emit(did_hit)
 
+func jump() -> void:
+    if is_on_floor():
+        velocity.y = JUMP_VELOCITY
+
 func reload_weapon() -> void:
     if reloading or ammo >= MAGAZINE_SIZE or reserve_ammo <= 0:
         return
@@ -217,8 +221,8 @@ func _physics_process(delta: float) -> void:
             ammo_changed.emit(ammo, reserve_ammo)
     if not is_on_floor():
         velocity.y -= gravity * delta
-    if Input.is_action_just_pressed("jump") and is_on_floor():
-        velocity.y = JUMP_VELOCITY
+    if Input.is_action_just_pressed("jump"):
+        jump()
     var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
     if touch_move.length() > input_dir.length():
         input_dir = touch_move
