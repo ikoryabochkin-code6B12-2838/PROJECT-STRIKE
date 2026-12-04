@@ -9,9 +9,9 @@ const JUMP_VELOCITY := 4.5
 const LOOK_SENSITIVITY := 0.0025
 const CELL_CAPACITY := 30
 const MAX_SPARE_CELLS := 120
-const PULSE_INTERVAL := 0.18
+var pulse_interval := 0.18
 const RECHARGE_TIME := 1.0
-const SCAN_RANGE := 120.0
+var scan_range := 120.0
 
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var camera_pivot: Node3D
@@ -161,11 +161,11 @@ func scan_pulse() -> void:
         recharge_scanner()
         return
     cells -= 1
-    pulse_cooldown = PULSE_INTERVAL
+    pulse_cooldown = pulse_interval
     pulse_timer = 0.09
     pulse_light.visible = true
     var origin := camera.global_position
-    var end := origin + (-camera.global_transform.basis.z * SCAN_RANGE)
+    var end := origin + (-camera.global_transform.basis.z * scan_range)
     var query := PhysicsRayQueryParameters3D.create(origin, end)
     query.exclude = [self]
     var result := get_world_3d().direct_space_state.intersect_ray(query)
@@ -177,6 +177,21 @@ func scan_pulse() -> void:
             did_tag = true
     battery_changed.emit(cells, spare_cells)
     pulse_sent.emit(did_tag)
+
+func configure_training_mode(mode_name: String) -> void:
+    match mode_name:
+        "REACTION":
+            pulse_interval = 0.28
+            scan_range = 90.0
+        "SPRAY":
+            pulse_interval = 0.10
+            scan_range = 120.0
+        "PREFIRE":
+            pulse_interval = 0.20
+            scan_range = 150.0
+        _:
+            pulse_interval = 0.18
+            scan_range = 120.0
 
 func recharge_scanner() -> void:
     if recharging or cells >= CELL_CAPACITY or spare_cells <= 0:
