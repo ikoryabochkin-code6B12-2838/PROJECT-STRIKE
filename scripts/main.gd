@@ -12,6 +12,8 @@ var player: CharacterBody3D
 var score := 0
 var targets_activated := 0
 var pulses_sent := 0
+var scan_streak := 0
+var best_streak := 0
 var crosshair_label: Label
 var hitmarker_time := 0.0
 var time_left := ROUND_LENGTH
@@ -237,8 +239,12 @@ func _on_pulse_sent(hit: bool) -> void:
     pulses_sent += 1
     if hit:
         score += 1
+        scan_streak += 1
+        best_streak = maxi(best_streak, scan_streak)
         hitmarker_time = 0.16
         crosshair_label.add_theme_color_override("font_color", Color(0.35, 1.0, 0.48))
+    else:
+        scan_streak = 0
     _update_match_stats()
 
 func _on_target_activated() -> void:
@@ -247,7 +253,7 @@ func _on_target_activated() -> void:
 
 func _update_match_stats() -> void:
     var accuracy := int(round(float(score) / maxf(1.0, float(pulses_sent)) * 100.0))
-    status_label.text = "МЕТКИ: %d   •   ЦЕЛИ АКТИВИРОВАНЫ: %d   •   ТОЧНОСТЬ: %d%%" % [score, targets_activated, accuracy]
+    status_label.text = "МЕТКИ: %d   •   ЦЕЛИ: %d   •   СЕРИЯ: x%d   •   ТОЧНОСТЬ: %d%%" % [score, targets_activated, scan_streak, accuracy]
 
 func _toggle_pause() -> void:
     if round_finished:
@@ -267,7 +273,7 @@ func _finish_round() -> void:
     round_finished = true
     player.set_physics_process(false)
     player.set_process_unhandled_input(false)
-    _show_overlay("ВРЕМЯ ВЫШЛО", "Метки: %d   •   активировано целей: %d   •   точность: %d%%" % [score, targets_activated, int(round(float(score) / maxf(1.0, float(pulses_sent)) * 100.0))], "ИГРАТЬ СНОВА", _restart_round)
+    _show_overlay("ВРЕМЯ ВЫШЛО", "Метки: %d   •   целей: %d   •   точность: %d%%   •   лучшая серия: x%d" % [score, targets_activated, int(round(float(score) / maxf(1.0, float(pulses_sent)) * 100.0)), best_streak], "ИГРАТЬ СНОВА", _restart_round)
 
 func _restart_round() -> void:
     get_tree().paused = false
