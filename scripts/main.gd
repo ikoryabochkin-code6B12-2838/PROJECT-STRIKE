@@ -1,11 +1,14 @@
 extends Node3D
 
 const PLAYER_SCENE := preload("res://scripts/player.gd")
+const SKIN_INVENTORY := preload("res://scripts/skin_inventory.gd")
 
 func _ready() -> void:
     _build_world()
     _spawn_player()
     _build_hud()
+    var inventory := SKIN_INVENTORY.new()
+    add_child(inventory)
 
 func _material(color: Color, roughness: float = 0.85) -> StandardMaterial3D:
     var mat := StandardMaterial3D.new()
