@@ -3,6 +3,7 @@ extends Node3D
 const PLAYER_SCRIPT := preload("res://scripts/player.gd")
 const TARGET_SCRIPT := preload("res://scripts/target.gd")
 const SKIN_INVENTORY := preload("res://scripts/skin_inventory.gd")
+const MENU_OPERATOR := preload("res://scripts/menu_operator.gd")
 const ROUND_LENGTH := 120.0
 
 var energy_label: Label
