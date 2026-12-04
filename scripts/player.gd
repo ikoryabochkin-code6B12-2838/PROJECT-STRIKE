@@ -27,6 +27,10 @@ var fire_cooldown := 0.0
 var reloading := false
 var reload_left := 0.0
 var recoil_recovery := 0.0
+var weapon_model: Node3D
+var weapon_base_position := Vector3(0.28, -0.25, -0.52)
+var muzzle_light: OmniLight3D
+var muzzle_timer := 0.0
 
 func _ready() -> void:
     _make_collision()
@@ -51,9 +55,10 @@ func _make_collision() -> void:
     add_child(shape_node)
 
 func _build_weapon_viewmodel() -> void:
-    var weapon := Node3D.new()
-    weapon.position = Vector3(0.28, -0.25, -0.52)
-    camera.add_child(weapon)
+    weapon_model = Node3D.new()
+    weapon_model.position = weapon_base_position
+    camera.add_child(weapon_model)
+    var weapon := weapon_model
     var body_mesh := MeshInstance3D.new()
     var body := BoxMesh.new()
     body.size = Vector3(0.16, 0.17, 0.58)
@@ -78,6 +83,35 @@ func _build_weapon_viewmodel() -> void:
     barrel_mesh.position = Vector3(0, 0.015, -0.48)
     barrel_mesh.material_override = _mat(Color(0.035, 0.04, 0.045))
     weapon.add_child(barrel_mesh)
+    var grip_mesh := MeshInstance3D.new()
+    var grip := BoxMesh.new()
+    grip.size = Vector3(0.105, 0.22, 0.14)
+    grip_mesh.mesh = grip
+    grip_mesh.position = Vector3(0, -0.17, 0.02)
+    grip_mesh.rotation.x = deg_to_rad(-12)
+    grip_mesh.material_override = _mat(Color(0.045, 0.055, 0.06))
+    weapon.add_child(grip_mesh)
+    var magazine_mesh := MeshInstance3D.new()
+    var magazine := BoxMesh.new()
+    magazine.size = Vector3(0.105, 0.19, 0.16)
+    magazine_mesh.mesh = magazine
+    magazine_mesh.position = Vector3(0, -0.17, -0.18)
+    magazine_mesh.material_override = _mat(Color(0.10, 0.13, 0.14))
+    weapon.add_child(magazine_mesh)
+    var sight_mesh := MeshInstance3D.new()
+    var sight := BoxMesh.new()
+    sight.size = Vector3(0.055, 0.045, 0.09)
+    sight_mesh.mesh = sight
+    sight_mesh.position = Vector3(0, 0.15, -0.10)
+    sight_mesh.material_override = _mat(Color(0.24, 0.30, 0.28))
+    weapon.add_child(sight_mesh)
+    muzzle_light = OmniLight3D.new()
+    muzzle_light.position = Vector3(0, 0.015, -0.68)
+    muzzle_light.light_color = Color(1.0, 0.63, 0.22)
+    muzzle_light.light_energy = 2.2
+    muzzle_light.omni_range = 3.2
+    muzzle_light.visible = false
+    weapon.add_child(muzzle_light)
 
 func _mat(color: Color) -> StandardMaterial3D:
     var material := StandardMaterial3D.new()
@@ -136,6 +170,8 @@ func shoot() -> void:
         return
     ammo -= 1
     fire_cooldown = FIRE_INTERVAL
+    muzzle_timer = 0.055
+    muzzle_light.visible = true
     camera_pivot.rotate_x(-0.012)
     recoil_recovery = 0.012
     var origin := camera.global_position
@@ -159,6 +195,12 @@ func reload_weapon() -> void:
     reload_left = RELOAD_TIME
 
 func _physics_process(delta: float) -> void:
+    if muzzle_timer > 0.0:
+        muzzle_timer -= delta
+        if muzzle_timer <= 0.0:
+            muzzle_light.visible = false
+    var weapon_target := weapon_base_position + (Vector3(0, -0.10, 0.035) if reloading else Vector3.ZERO)
+    weapon_model.position = weapon_model.position.lerp(weapon_target, minf(1.0, delta * 11.0))
     if recoil_recovery > 0.0:
         var recover := minf(recoil_recovery, delta * 0.045)
         camera_pivot.rotate_x(recover)
@@ -181,9 +223,10 @@ func _physics_process(delta: float) -> void:
     if touch_move.length() > input_dir.length():
         input_dir = touch_move
     var direction := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
+    var move_speed := 8.4 if Input.is_key_pressed(KEY_SHIFT) else SPEED
     if direction:
-        velocity.x = direction.x * SPEED
-        velocity.z = direction.z * SPEED
+        velocity.x = direction.x * move_speed
+        velocity.z = direction.z * move_speed
     else:
         velocity.x = move_toward(velocity.x, 0.0, SPEED)
         velocity.z = move_toward(velocity.z, 0.0, SPEED)
