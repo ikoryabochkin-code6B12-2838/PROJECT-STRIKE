@@ -347,9 +347,18 @@ func _menu_button(parent: Control, text_value: String, size_value: Vector2) -> B
 
 func _build_front_menu() -> void:
     var layer := get_node("HUD") as CanvasLayer
+    var menu_background := TextureRect.new()
+    menu_background.name = "MenuBackground"
+    menu_background.texture = load("res://assets/menu_background.jpg")
+    menu_background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    menu_background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    menu_background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+    menu_background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    layer.add_child(menu_background)
+
     front_menu = ColorRect.new()
     front_menu.name = "FrontMenu"
-    front_menu.color = Color(0.008, 0.016, 0.025, 0.18)
+    front_menu.color = Color(0.008, 0.016, 0.025, 0.12)
     front_menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     front_menu.mouse_filter = Control.MOUSE_FILTER_STOP
     layer.add_child(front_menu)
@@ -492,6 +501,20 @@ func _build_front_menu() -> void:
     hint.add_theme_font_size_override("font_size", 11)
     hint.add_theme_color_override("font_color", Color(0.48, 0.67, 0.67))
     front_menu.add_child(hint)
+
+    var asset_credit := Label.new()
+    asset_credit.text = "OPERATOR MODEL: INFANTRY SOLDIER • VINISH.DEV • CC BY 4.0"
+    asset_credit.anchor_left = 0.0
+    asset_credit.anchor_right = 0.0
+    asset_credit.anchor_top = 1.0
+    asset_credit.anchor_bottom = 1.0
+    asset_credit.offset_left = 22
+    asset_credit.offset_right = 380
+    asset_credit.offset_top = -28
+    asset_credit.offset_bottom = -8
+    asset_credit.add_theme_font_size_override("font_size", 9)
+    asset_credit.add_theme_color_override("font_color", Color(0.9, 0.91, 0.85, 0.72))
+    front_menu.add_child(asset_credit)
 
 func _open_mode_selection() -> void:
     _show_menu_info("ВЫБОР РЕЖИМА", "Выбери режим тренировки ниже, затем нажми «НАЧАТЬ».")
