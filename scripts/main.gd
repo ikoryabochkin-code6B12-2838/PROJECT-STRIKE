@@ -10,6 +10,7 @@ var status_label: Label
 var timer_label: Label
 var player: CharacterBody3D
 var score := 0
+var targets_destroyed := 0
 var time_left := ROUND_LENGTH
 var round_finished := false
 var result_overlay: ColorRect
@@ -96,6 +97,42 @@ func _build_world() -> void:
     _box(self, Vector3(0, 1.4, 1), Vector3(2, 2.8, 2), Color(0.30, 0.32, 0.29))
     _box(self, Vector3(-12, 0.55, -15), Vector3(3, 1.1, 2), Color(0.34, 0.31, 0.25))
     _box(self, Vector3(12, 0.55, -15), Vector3(3, 1.1, 2), Color(0.34, 0.31, 0.25))
+    _add_arena_details()
+
+func _add_arena_details() -> void:
+    var lane_mat := _material(Color(0.10, 0.42, 0.38), 0.45)
+    lane_mat.emission_enabled = true
+    lane_mat.emission = Color(0.04, 0.22, 0.18)
+    for lane in range(5):
+        var stripe := MeshInstance3D.new()
+        var stripe_mesh := BoxMesh.new()
+        stripe_mesh.size = Vector3(0.10, 0.025, 25.0)
+        stripe.mesh = stripe_mesh
+        stripe.position = Vector3(-16.0 + lane * 8.0, 0.015, -2.0)
+        stripe.material_override = lane_mat
+        add_child(stripe)
+    var center_mark := MeshInstance3D.new()
+    var ring := TorusMesh.new()
+    ring.inner_radius = 2.0
+    ring.outer_radius = 2.12
+    center_mark.mesh = ring
+    center_mark.position = Vector3(0, 0.035, 0)
+    center_mark.material_override = lane_mat
+    add_child(center_mark)
+    for side in [-1.0, 1.0]:
+        var beacon := MeshInstance3D.new()
+        var beacon_mesh := BoxMesh.new()
+        beacon_mesh.size = Vector3(0.18, 3.2, 0.18)
+        beacon.mesh = beacon_mesh
+        beacon.position = Vector3(side * 19.0, 1.6, -14.0)
+        beacon.material_override = lane_mat
+        add_child(beacon)
+        var glow := OmniLight3D.new()
+        glow.position = Vector3(side * 19.0, 2.0, -14.0)
+        glow.light_color = Color(0.12, 0.9, 0.72)
+        glow.light_energy = 1.1
+        glow.omni_range = 7.0
+        add_child(glow)
 
 func _spawn_targets() -> void:
     var positions := [
@@ -107,6 +144,7 @@ func _spawn_targets() -> void:
         var target := StaticBody3D.new()
         target.set_script(TARGET_SCRIPT)
         target.position = pos
+        target.destroyed.connect(_on_target_destroyed)
         add_child(target)
 
 func _spawn_player() -> void:
@@ -183,7 +221,11 @@ func _on_ammo_changed(current: int, reserve: int) -> void:
 func _on_shot_fired(hit: bool) -> void:
     if hit:
         score += 1
-        status_label.text = "ПОПАДАНИЯ: %d" % score
+        status_label.text = "ПОПАДАНИЯ: %d   •   ЦЕЛИ: %d" % [score, targets_destroyed]
+
+func _on_target_destroyed() -> void:
+    targets_destroyed += 1
+    status_label.text = "ПОПАДАНИЯ: %d   •   ЦЕЛИ: %d" % [score, targets_destroyed]
 
 func _toggle_pause() -> void:
     if round_finished:
@@ -203,7 +245,7 @@ func _finish_round() -> void:
     round_finished = true
     player.set_physics_process(false)
     player.set_process_unhandled_input(false)
-    _show_overlay("ВРЕМЯ ВЫШЛО", "Попаданий за раунд: %d" % score, "ИГРАТЬ СНОВА", _restart_round)
+    _show_overlay("ВРЕМЯ ВЫШЛО", "Попаданий: %d   •   уничтожено целей: %d" % [score, targets_destroyed], "ИГРАТЬ СНОВА", _restart_round)
 
 func _restart_round() -> void:
     get_tree().paused = false
