@@ -5,8 +5,12 @@ signal destroyed
 var health := 100.0
 var respawn_time := 0.0
 var mesh_node: MeshInstance3D
+var start_x := 0.0
+var movement_phase := 0.0
 
 func _ready() -> void:
+    start_x = position.x
+    movement_phase = randf_range(0.0, TAU)
     add_to_group("training_targets")
     var shape_node := CollisionShape3D.new()
     var capsule := CylinderShape3D.new()
@@ -56,6 +60,7 @@ func apply_damage(amount: float) -> void:
         respawn_time = 2.5
 
 func _process(delta: float) -> void:
+    position.x = start_x + sin(Time.get_ticks_msec() * 0.0008 + movement_phase) * 1.15
     if respawn_time > 0.0:
         respawn_time -= delta
         if respawn_time <= 0.0:
