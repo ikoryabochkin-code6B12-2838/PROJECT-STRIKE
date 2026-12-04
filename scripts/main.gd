@@ -348,74 +348,159 @@ func _build_front_menu() -> void:
     var layer := get_node("HUD") as CanvasLayer
     front_menu = ColorRect.new()
     front_menu.name = "FrontMenu"
-    front_menu.color = Color(0.015, 0.025, 0.035, 0.94)
+    front_menu.color = Color(0.008, 0.016, 0.025, 0.90)
     front_menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     front_menu.mouse_filter = Control.MOUSE_FILTER_STOP
     layer.add_child(front_menu)
-    var panel := VBoxContainer.new()
+
+    var preview := Control.new()
+    preview.name = "OperatorPreview"
+    preview.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    preview.mouse_filter = Control.MOUSE_FILTER_PASS
+    front_menu.add_child(preview)
+    var operator_view := MENU_OPERATOR.new()
+    operator_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    preview.add_child(operator_view)
+
+    var brand := Label.new()
+    brand.text = "PROJECT STRIKE"
+    brand.position = Vector2(30, 22)
+    brand.add_theme_font_size_override("font_size", 28)
+    brand.add_theme_color_override("font_color", Color(0.88, 0.96, 0.94))
+    front_menu.add_child(brand)
+
+    var tagline := Label.new()
+    tagline.text = "TACTICAL OPERATIONS  /  SEASON 01"
+    tagline.position = Vector2(32, 57)
+    tagline.add_theme_font_size_override("font_size", 11)
+    tagline.add_theme_color_override("font_color", Color(0.25, 0.76, 0.70))
+    front_menu.add_child(tagline)
+
+    var settings := _menu_button(front_menu, "⚙  НАСТРОЙКИ", Vector2(164, 46))
+    settings.position = Vector2(28, 94)
+    settings.add_theme_font_size_override("font_size", 14)
+    settings.pressed.connect(func(): _show_menu_info("НАСТРОЙКИ", "Звук, графика, чувствительность и управление — раздел будет расширен."))
+
+    var play := _menu_button(front_menu, "▶  ИГРАТЬ", Vector2(210, 62))
+    play.anchor_left = 0.5
+    play.anchor_right = 0.5
+    play.anchor_top = 0.17
+    play.anchor_bottom = 0.17
+    play.offset_left = -105
+    play.offset_right = 105
+    play.offset_top = -31
+    play.offset_bottom = 31
+    play.add_theme_font_size_override("font_size", 22)
+    play.pressed.connect(_open_mode_selection)
+
+    var inventory := _menu_button(front_menu, "ИНВЕНТАРЬ", Vector2(184, 58))
+    inventory.anchor_left = 0.055
+    inventory.anchor_right = 0.055
+    inventory.anchor_top = 0.43
+    inventory.anchor_bottom = 0.43
+    inventory.offset_left = 0
+    inventory.offset_right = 184
+    inventory.offset_top = -29
+    inventory.offset_bottom = 29
+    inventory.pressed.connect(func(): _show_menu_info("ИНВЕНТАРЬ", "Здесь будут доступны облики, карточки и предметы оператора."))
+
+    var achievements := _menu_button(front_menu, "ДОСТИЖЕНИЯ", Vector2(184, 58))
+    achievements.anchor_left = 0.055
+    achievements.anchor_right = 0.055
+    achievements.anchor_top = 0.59
+    achievements.anchor_bottom = 0.59
+    achievements.offset_left = 0
+    achievements.offset_right = 184
+    achievements.offset_top = -29
+    achievements.offset_bottom = 29
+    achievements.pressed.connect(func(): _show_menu_info("ДОСТИЖЕНИЯ", "Испытания, рекорды и награды за тренировку."))
+
+    var news := _menu_button(front_menu, "НОВОСТИ", Vector2(184, 58))
+    news.anchor_left = 0.802
+    news.anchor_right = 0.802
+    news.anchor_top = 0.43
+    news.anchor_bottom = 0.43
+    news.offset_left = 0
+    news.offset_right = 184
+    news.offset_top = -29
+    news.offset_bottom = 29
+    news.pressed.connect(func(): _show_menu_info("НОВОСТИ", "Новости проекта, обновления и события появятся здесь."))
+
+    var operators := _menu_button(front_menu, "ОПЕРАТОРЫ", Vector2(184, 58))
+    operators.anchor_left = 0.802
+    operators.anchor_right = 0.802
+    operators.anchor_top = 0.59
+    operators.anchor_bottom = 0.59
+    operators.offset_left = 0
+    operators.offset_right = 184
+    operators.offset_top = -29
+    operators.offset_bottom = 29
+    operators.pressed.connect(func(): _show_menu_info("ОПЕРАТОРЫ", "Выбор внешнего вида и просмотр доступных операторов."))
+
+    var hint := Label.new()
+    hint.text = "ПРОВЕДИ ПАЛЬЦЕМ ПО ОПЕРАТОРУ, ЧТОБЫ ПОВЕРНУТЬ МОДЕЛЬ"
+    hint.anchor_left = 0.5
+    hint.anchor_right = 0.5
+    hint.anchor_top = 0.91
+    hint.anchor_bottom = 0.91
+    hint.offset_left = -250
+    hint.offset_right = 250
+    hint.offset_top = -12
+    hint.offset_bottom = 12
+    hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    hint.add_theme_font_size_override("font_size", 11)
+    hint.add_theme_color_override("font_color", Color(0.48, 0.67, 0.67))
+    front_menu.add_child(hint)
+
+func _open_mode_selection() -> void:
+    _show_menu_info("ВЫБОР РЕЖИМА", "Выбери режим тренировки ниже, затем нажми «НАЧАТЬ».")
+    var info := front_menu.get_node_or_null("MenuInfo")
+    if info:
+        var panel := info.get_node_or_null("Panel")
+        if panel:
+            var modes := GridContainer.new()
+            modes.columns = 2
+            modes.add_theme_constant_override("h_separation", 8)
+            modes.add_theme_constant_override("v_separation", 8)
+            panel.add_child(modes)
+            for mode_name in ["RUSH", "REACTION", "SPRAY", "PREFIRE"]:
+                var mode_button := _menu_button(modes, mode_name, Vector2(132, 42))
+                mode_button.pressed.connect(func(): _select_mode(mode_name); _refresh_menu_selection(); _start_match())
+
+func _show_menu_info(heading_text: String, body_text: String) -> void:
+    var previous := front_menu.get_node_or_null("MenuInfo")
+    if previous:
+        previous.queue_free()
+    var overlay := ColorRect.new()
+    overlay.name = "MenuInfo"
+    overlay.color = Color(0.005, 0.012, 0.018, 0.82)
+    overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+    front_menu.add_child(overlay)
+    var panel := PanelContainer.new()
+    panel.name = "Panel"
     panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-    panel.position = Vector2(-minf(250.0, get_viewport().get_visible_rect().size.x * 0.46), -285)
-    panel.size = Vector2(minf(500.0, get_viewport().get_visible_rect().size.x * 0.92), 570)
-    panel.add_theme_constant_override("separation", 13)
-    front_menu.add_child(panel)
-    var eyebrow := Label.new()
-    eyebrow.text = "TACTICAL TRAINING SIMULATOR"
-    eyebrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    eyebrow.add_theme_font_size_override("font_size", 13)
-    eyebrow.add_theme_color_override("font_color", Color(0.30, 0.88, 0.78))
-    panel.add_child(eyebrow)
-    var heading := Label.new()
-    heading.text = "PROJECT STRIKE"
-    heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    heading.add_theme_font_size_override("font_size", 38)
-    heading.add_theme_color_override("font_color", Color(0.92, 0.97, 0.96))
-    panel.add_child(heading)
-    var subtitle := Label.new()
-    subtitle.text = "ВЫБЕРИ СТОРОНУ И РЕЖИМ ТРЕНИРОВКИ"
-    subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    subtitle.add_theme_font_size_override("font_size", 13)
-    subtitle.add_theme_color_override("font_color", Color(0.62, 0.72, 0.74))
-    panel.add_child(subtitle)
-    var team_title := Label.new()
-    team_title.text = "ВЫБОР СТОРОНЫ"
-    team_title.add_theme_font_size_override("font_size", 15)
-    panel.add_child(team_title)
-    var teams := HBoxContainer.new()
-    teams.add_theme_constant_override("separation", 12)
-    panel.add_child(teams)
-    var button_width := minf(235.0, (get_viewport().get_visible_rect().size.x * 0.92 - 44.0) / 2.0)
-    var blue := _menu_button(teams, "СИНИЙ ОТРЯД", Vector2(button_width, 58))
-    var amber := _menu_button(teams, "ЯНТАРНЫЙ ОТРЯД", Vector2(button_width, 58))
-    blue.pressed.connect(func(): _select_team("СИНИЙ ОТРЯД", blue, amber))
-    amber.pressed.connect(func(): _select_team("ЯНТАРНЫЙ ОТРЯД", amber, blue))
-    var mode_title := Label.new()
-    mode_title.text = "РЕЖИМЫ"
-    mode_title.add_theme_font_size_override("font_size", 15)
-    panel.add_child(mode_title)
-    var modes := GridContainer.new()
-    modes.columns = 2
-    modes.add_theme_constant_override("h_separation", 12)
-    modes.add_theme_constant_override("v_separation", 10)
-    panel.add_child(modes)
-    for mode_name in ["RUSH", "REACTION", "SPRAY", "PREFIRE"]:
-        var mode_button := _menu_button(modes, mode_name, Vector2(button_width, 54))
-        mode_button.pressed.connect(func(): _select_mode(mode_name))
-    mode_label = Label.new()
-    mode_label.text = "ВЫБРАНО: СИНИЙ ОТРЯД  •  RUSH"
-    mode_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    mode_label.add_theme_font_size_override("font_size", 14)
-    mode_label.add_theme_color_override("font_color", Color(0.45, 0.91, 0.78))
-    panel.add_child(mode_label)
-    var start := _menu_button(panel, "НАЧАТЬ ТРЕНИРОВКУ  →", Vector2(480, 66))
-    start.custom_minimum_size.x = minf(480.0, get_viewport().get_visible_rect().size.x * 0.88)
-    start.add_theme_font_size_override("font_size", 21)
-    start.pressed.connect(_start_match)
-    var foot := Label.new()
-    foot.text = "WASD / ДЖОЙСТИК — ДВИЖЕНИЕ     •     PULSE — МЕТКА"
-    foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    foot.add_theme_font_size_override("font_size", 11)
-    foot.add_theme_color_override("font_color", Color(0.48, 0.57, 0.59))
-    panel.add_child(foot)
+    panel.position = Vector2(-190, -105)
+    panel.size = Vector2(380, 210)
+    overlay.add_child(panel)
+    var content := VBoxContainer.new()
+    content.add_theme_constant_override("separation", 14)
+    panel.add_child(content)
+    var title := Label.new()
+    title.text = heading_text
+    title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    title.add_theme_font_size_override("font_size", 24)
+    content.add_child(title)
+    var body := Label.new()
+    body.text = body_text
+    body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    body.add_theme_font_size_override("font_size", 14)
+    content.add_child(body)
+    var close := _menu_button(content, "ЗАКРЫТЬ", Vector2(170, 44))
+    close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+    close.pressed.connect(overlay.queue_free)
+
 
 func _select_team(team: String, selected: Button, other: Button) -> void:
     selected_team = team
