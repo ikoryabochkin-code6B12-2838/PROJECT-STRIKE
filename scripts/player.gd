@@ -26,6 +26,7 @@ var reserve_ammo := MAX_RESERVE
 var fire_cooldown := 0.0
 var reloading := false
 var reload_left := 0.0
+var recoil_recovery := 0.0
 
 func _ready() -> void:
     _make_collision()
@@ -135,6 +136,8 @@ func shoot() -> void:
         return
     ammo -= 1
     fire_cooldown = FIRE_INTERVAL
+    camera_pivot.rotate_x(-0.012)
+    recoil_recovery = 0.012
     var origin := camera.global_position
     var end := origin + (-camera.global_transform.basis.z * RANGE)
     var query := PhysicsRayQueryParameters3D.create(origin, end)
@@ -156,6 +159,10 @@ func reload_weapon() -> void:
     reload_left = RELOAD_TIME
 
 func _physics_process(delta: float) -> void:
+    if recoil_recovery > 0.0:
+        var recover := minf(recoil_recovery, delta * 0.045)
+        camera_pivot.rotate_x(recover)
+        recoil_recovery -= recover
     fire_cooldown = maxf(0.0, fire_cooldown - delta)
     if reloading:
         reload_left -= delta
