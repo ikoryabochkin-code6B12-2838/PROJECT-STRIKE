@@ -1,72 +1,89 @@
 extends StaticBody3D
 
-signal destroyed
+signal activated
 
-var health := 100.0
+const SCANS_TO_ACTIVATE := 3
+
+var scan_progress := 0
 var respawn_time := 0.0
 var mesh_node: MeshInstance3D
+var ring_node: MeshInstance3D
 var start_x := 0.0
 var movement_phase := 0.0
+var active := true
 
 func _ready() -> void:
     start_x = position.x
     movement_phase = randf_range(0.0, TAU)
-    add_to_group("training_targets")
+    add_to_group("scan_targets")
+
     var shape_node := CollisionShape3D.new()
-    var capsule := CylinderShape3D.new()
-    capsule.radius = 0.48
-    capsule.height = 1.7
-    shape_node.shape = capsule
+    var sphere_shape := SphereShape3D.new()
+    sphere_shape.radius = 0.55
+    shape_node.shape = sphere_shape
     shape_node.position.y = 0.85
     add_child(shape_node)
+
     mesh_node = MeshInstance3D.new()
-    var mesh := CylinderMesh.new()
-    mesh.top_radius = 0.43
-    mesh.bottom_radius = 0.43
-    mesh.height = 1.6
-    mesh_node.mesh = mesh
+    var sphere_mesh := SphereMesh.new()
+    sphere_mesh.radius = 0.43
+    sphere_mesh.height = 0.86
+    mesh_node.mesh = sphere_mesh
     mesh_node.position.y = 0.85
-    var material := StandardMaterial3D.new()
-    material.albedo_color = Color(0.78, 0.22, 0.16)
-    material.metallic = 0.25
-    material.roughness = 0.55
-    mesh_node.material_override = material
+    mesh_node.material_override = _target_material(Color(0.18, 0.72, 0.95))
     add_child(mesh_node)
-    var plate := MeshInstance3D.new()
-    var plate_mesh := BoxMesh.new()
-    plate_mesh.size = Vector3(0.58, 0.12, 0.12)
-    plate.mesh = plate_mesh
-    plate.position = Vector3(0, 1.35, -0.43)
-    plate.material_override = _emissive_material()
-    add_child(plate)
 
-func _emissive_material() -> StandardMaterial3D:
-    var mat := StandardMaterial3D.new()
-    mat.albedo_color = Color(0.95, 0.75, 0.18)
-    mat.emission_enabled = true
-    mat.emission = Color(0.95, 0.45, 0.08)
-    return mat
+    ring_node = MeshInstance3D.new()
+    var ring_mesh := TorusMesh.new()
+    ring_mesh.inner_radius = 0.48
+    ring_mesh.outer_radius = 0.54
+    ring_node.mesh = ring_mesh
+    ring_node.position.y = 0.85
+    ring_node.rotation.x = PI / 2.0
+    ring_node.material_override = _target_material(Color(0.2, 0.95, 0.82))
+    add_child(ring_node)
 
-func apply_damage(amount: float) -> void:
-    if health <= 0.0:
+func _target_material(color: Color) -> StandardMaterial3D:
+    var material := StandardMaterial3D.new()
+    material.albedo_color = color
+    material.emission_enabled = true
+    material.emission = color * 0.7
+    material.metallic = 0.15
+    material.roughness = 0.3
+    return material
+
+func register_scan() -> void:
+    if not active:
         return
-    health -= amount
-    if health <= 0.0:
-        health = 0.0
+    scan_progress += 1
+    var blend := float(scan_progress) / float(SCANS_TO_ACTIVATE)
+    var next_color := Color(0.18, 0.72, 0.95).lerp(Color(0.35, 1.0, 0.55), blend)
+    mesh_node.material_override = _target_material(next_color)
+    ring_node.material_override = _target_material(next_color)
+    ring_node.scale = Vector3.ONE * (1.0 + blend * 0.12)
+    if scan_progress >= SCANS_TO_ACTIVATE:
+        active = false
         mesh_node.visible = false
+        ring_node.visible = false
         for child in get_children():
             if child is CollisionShape3D:
                 child.set_deferred("disabled", true)
         respawn_time = 2.5
-        destroyed.emit()
+        activated.emit()
 
 func _process(delta: float) -> void:
     position.x = start_x + sin(Time.get_ticks_msec() * 0.0008 + movement_phase) * 1.15
+    ring_node.rotation.y += delta * 0.9
     if respawn_time > 0.0:
         respawn_time -= delta
         if respawn_time <= 0.0:
-            health = 100.0
+            scan_progress = 0
+            active = true
             mesh_node.visible = true
+            ring_node.visible = true
+            ring_node.scale = Vector3.ONE
+            mesh_node.material_override = _target_material(Color(0.18, 0.72, 0.95))
+            ring_node.material_override = _target_material(Color(0.2, 0.95, 0.82))
             for child in get_children():
                 if child is CollisionShape3D:
                     child.set_deferred("disabled", false)
