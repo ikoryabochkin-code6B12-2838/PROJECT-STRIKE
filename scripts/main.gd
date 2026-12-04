@@ -5,7 +5,7 @@ const TARGET_SCRIPT := preload("res://scripts/target.gd")
 const SKIN_INVENTORY := preload("res://scripts/skin_inventory.gd")
 const ROUND_LENGTH := 120.0
 
-var ammo_label: Label
+var energy_label: Label
 var status_label: Label
 var timer_label: Label
 var player: CharacterBody3D
@@ -171,7 +171,7 @@ func _build_hud() -> void:
     title.add_theme_color_override("font_color", Color(0.82, 0.94, 0.88))
     layer.add_child(title)
     status_label = Label.new()
-    status_label.text = "ПОПАДАНИЯ: 0   •   WASD — движение   •   SHIFT — бег   •   SPACE — прыжок"
+    status_label.text = "МЕТКИ: 0   •   ЦЕЛИ: 0   •   WASD — движение   •   SHIFT — бег   •   SPACE — прыжок"
     status_label.position = Vector2(22, 46)
     status_label.add_theme_font_size_override("font_size", 13)
     status_label.add_theme_color_override("font_color", Color(0.72, 0.82, 0.8))
@@ -183,13 +183,13 @@ func _build_hud() -> void:
     timer_label.add_theme_font_size_override("font_size", 25)
     timer_label.add_theme_color_override("font_color", Color(0.9, 1.0, 0.88))
     layer.add_child(timer_label)
-    ammo_label = Label.new()
-    ammo_label.text = "30 / 120"
-    ammo_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-    ammo_label.position = Vector2(-175, -62)
-    ammo_label.add_theme_font_size_override("font_size", 25)
-    ammo_label.add_theme_color_override("font_color", Color(0.9, 1.0, 0.88))
-    layer.add_child(ammo_label)
+    energy_label = Label.new()
+    energy_label.text = "ЭНЕРГИЯ 30 / 120"
+    energy_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+    energy_label.position = Vector2(-175, -62)
+    energy_label.add_theme_font_size_override("font_size", 25)
+    energy_label.add_theme_color_override("font_color", Color(0.9, 1.0, 0.88))
+    layer.add_child(energy_label)
     crosshair_label = Label.new()
     crosshair_label.text = "+"
     crosshair_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
@@ -197,14 +197,14 @@ func _build_hud() -> void:
     crosshair_label.add_theme_font_size_override("font_size", 30)
     crosshair_label.add_theme_color_override("font_color", Color(0.8, 1.0, 0.82))
     layer.add_child(crosshair_label)
-    var fire_button := Button.new()
-    fire_button.text = "SCAN"
-    fire_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-    fire_button.position = Vector2(-115, -170)
-    fire_button.size = Vector2(94, 76)
-    fire_button.add_theme_font_size_override("font_size", 18)
-    fire_button.pressed.connect(player.scan_pulse)
-    layer.add_child(fire_button)
+    var scan_button := Button.new()
+    scan_button.text = "SCAN"
+    scan_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+    scan_button.position = Vector2(-115, -170)
+    scan_button.size = Vector2(94, 76)
+    scan_button.add_theme_font_size_override("font_size", 18)
+    scan_button.pressed.connect(player.scan_pulse)
+    layer.add_child(scan_button)
     var jump_button := Button.new()
     jump_button.text = "JUMP"
     jump_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
@@ -213,13 +213,13 @@ func _build_hud() -> void:
     jump_button.add_theme_font_size_override("font_size", 16)
     jump_button.pressed.connect(player.jump)
     layer.add_child(jump_button)
-    var reload_button := Button.new()
-    reload_button.text = "RECHARGE"
-    reload_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-    reload_button.position = Vector2(-220, -88)
-    reload_button.size = Vector2(92, 48)
-    reload_button.pressed.connect(player.recharge_scanner)
-    layer.add_child(reload_button)
+    var recharge_button := Button.new()
+    recharge_button.text = "RECHARGE"
+    recharge_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+    recharge_button.position = Vector2(-220, -88)
+    recharge_button.size = Vector2(92, 48)
+    recharge_button.pressed.connect(player.recharge_scanner)
+    layer.add_child(recharge_button)
     var pause_button := Button.new()
     pause_button.text = "Ⅱ"
     pause_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
@@ -231,7 +231,7 @@ func _build_hud() -> void:
     player.pulse_sent.connect(_on_pulse_sent)
 
 func _on_battery_changed(current: int, reserve: int) -> void:
-    ammo_label.text = "%02d / %03d" % [current, reserve]
+    energy_label.text = "ЭНЕРГИЯ %02d / %03d" % [current, reserve]
 
 func _on_pulse_sent(hit: bool) -> void:
     pulses_sent += 1
