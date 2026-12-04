@@ -8,7 +8,10 @@ var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var camera_pivot: Node3D
 var camera: Camera3D
 var look_finger := -1
+var move_finger := -1
 var last_touch := Vector2.ZERO
+var move_origin := Vector2.ZERO
+var touch_move := Vector2.ZERO
 
 func _ready() -> void:
     _make_collision()
@@ -41,15 +44,28 @@ func _unhandled_input(event: InputEvent) -> void:
         elif event.button_index == MOUSE_BUTTON_RIGHT:
             Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
     elif event is InputEventScreenTouch:
-        if event.pressed and event.position.x > get_viewport().size.x * 0.38 and look_finger == -1:
-            look_finger = event.index
+        if event.pressed:
+            if event.position.x < get_viewport().size.x * 0.42 and move_finger == -1:
+                move_finger = event.index
+                move_origin = event.position
+                touch_move = Vector2.ZERO
+            elif event.position.x >= get_viewport().size.x * 0.42 and look_finger == -1:
+                look_finger = event.index
+                last_touch = event.position
+        else:
+            if event.index == look_finger:
+                look_finger = -1
+            if event.index == move_finger:
+                move_finger = -1
+                touch_move = Vector2.ZERO
+    elif event is InputEventScreenDrag:
+        if event.index == look_finger:
+            var delta := event.position - last_touch
             last_touch = event.position
-        elif not event.pressed and event.index == look_finger:
-            look_finger = -1
-    elif event is InputEventScreenDrag and event.index == look_finger:
-        var delta := event.position - last_touch
-        last_touch = event.position
-        _look(delta)
+            _look(delta)
+        elif event.index == move_finger:
+            var offset := event.position - move_origin
+            touch_move = (offset / 90.0).limit_length(1.0)
 
 func _look(delta: Vector2) -> void:
     rotate_y(-delta.x * LOOK_SENSITIVITY)
@@ -64,6 +80,8 @@ func _physics_process(delta: float) -> void:
         velocity.y = JUMP_VELOCITY
 
     var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+    if touch_move.length() > input_dir.length():
+        input_dir = touch_move
     var direction := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 
     if direction:
