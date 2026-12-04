@@ -349,7 +349,7 @@ func _build_front_menu() -> void:
     var layer := get_node("HUD") as CanvasLayer
     front_menu = ColorRect.new()
     front_menu.name = "FrontMenu"
-    front_menu.color = Color(0.008, 0.016, 0.025, 0.90)
+    front_menu.color = Color(0.008, 0.016, 0.025, 0.18)
     front_menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     front_menu.mouse_filter = Control.MOUSE_FILTER_STOP
     layer.add_child(front_menu)
@@ -377,21 +377,21 @@ func _build_front_menu() -> void:
     tagline.add_theme_color_override("font_color", Color(0.25, 0.76, 0.70))
     front_menu.add_child(tagline)
 
-    var settings := _menu_button(front_menu, "⚙  НАСТРОЙКИ", Vector2(164, 46))
-    settings.position = Vector2(28, 94)
-    settings.add_theme_font_size_override("font_size", 14)
+    var settings := _menu_button(front_menu, "⚙", Vector2(48, 44))
+    settings.position = Vector2(24, 18)
+    settings.add_theme_font_size_override("font_size", 22)
     settings.pressed.connect(func(): _show_menu_info("НАСТРОЙКИ", "Звук, графика, чувствительность и управление — раздел будет расширен."))
 
     # Главная навигация — одной полосой сверху.
     var nav := HBoxContainer.new()
     nav.anchor_left = 0.5
     nav.anchor_right = 0.5
-    nav.anchor_top = 0.035
-    nav.anchor_bottom = 0.035
-    nav.offset_left = -360
-    nav.offset_right = 360
+    nav.anchor_top = 0.018
+    nav.anchor_bottom = 0.018
+    nav.offset_left = -365
+    nav.offset_right = 365
     nav.offset_top = 0
-    nav.offset_bottom = 52
+    nav.offset_bottom = 48
     nav.add_theme_constant_override("separation", 10)
     front_menu.add_child(nav)
 
@@ -403,91 +403,80 @@ func _build_front_menu() -> void:
     inventory.add_theme_font_size_override("font_size", 14)
     inventory.pressed.connect(func(): _show_menu_info("ИНВЕНТАРЬ", "Облики, карточки и предметы оператора."))
 
-    var achievements := _menu_button(nav, "ДОСТИЖЕНИЯ", Vector2(142, 48))
+    var achievements := _menu_button(nav, "СНАРЯЖЕНИЕ", Vector2(142, 48))
     achievements.add_theme_font_size_override("font_size", 13)
     achievements.pressed.connect(func(): _show_menu_info("ДОСТИЖЕНИЯ", "Испытания, рекорды и награды за тренировки."))
 
-    var news := _menu_button(nav, "НОВОСТИ", Vector2(118, 48))
+    var news := _menu_button(nav, "CS360", Vector2(118, 48))
     news.add_theme_font_size_override("font_size", 14)
     news.pressed.connect(func(): _show_menu_info("НОВОСТИ", "Обновления проекта, события и заметки разработчиков."))
 
-    var operators := _menu_button(nav, "ОПЕРАТОРЫ", Vector2(132, 48))
+    var operators := _menu_button(nav, "НОВОСТИ", Vector2(132, 48))
     operators.add_theme_font_size_override("font_size", 14)
     operators.pressed.connect(func(): _show_menu_info("ОПЕРАТОРЫ", "Выбор внешнего вида и просмотр доступных операторов."))
 
-    # Правая социальная панель.
+    # Узкая вертикальная панель друзей — как в игровом лобби на референсе.
     var friends_panel := PanelContainer.new()
     friends_panel.name = "FriendsPanel"
     friends_panel.anchor_left = 1.0
     friends_panel.anchor_right = 1.0
-    friends_panel.anchor_top = 0.19
-    friends_panel.anchor_bottom = 0.19
-    friends_panel.offset_left = -222
-    friends_panel.offset_right = -22
+    friends_panel.anchor_top = 0.075
+    friends_panel.anchor_bottom = 0.94
+    friends_panel.offset_left = -66
+    friends_panel.offset_right = -8
     friends_panel.offset_top = 0
-    friends_panel.offset_bottom = 350
+    friends_panel.offset_bottom = 0
     var friends_style := StyleBoxFlat.new()
-    friends_style.bg_color = Color(0.025, 0.055, 0.065, 0.94)
-    friends_style.border_color = Color(0.12, 0.43, 0.43, 0.85)
+    friends_style.bg_color = Color(0.025, 0.045, 0.05, 0.68)
+    friends_style.border_color = Color(0.42, 0.75, 0.68, 0.28)
     friends_style.set_border_width_all(1)
-    friends_style.set_corner_radius_all(10)
+    friends_style.set_corner_radius_all(7)
     friends_panel.add_theme_stylebox_override("panel", friends_style)
     front_menu.add_child(friends_panel)
 
     var friends_content := VBoxContainer.new()
-    friends_content.add_theme_constant_override("separation", 10)
+    friends_content.add_theme_constant_override("separation", 9)
     friends_panel.add_child(friends_content)
 
-    var friends_title := Label.new()
-    friends_title.text = "СОЦИАЛЬНОЕ"
-    friends_title.add_theme_font_size_override("font_size", 16)
-    friends_title.add_theme_color_override("font_color", Color(0.72, 0.94, 0.9))
-    friends_content.add_child(friends_title)
+    var friends_count := Label.new()
+    friends_count.text = "● 20"
+    friends_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    friends_count.add_theme_font_size_override("font_size", 12)
+    friends_count.add_theme_color_override("font_color", Color(0.86, 0.96, 0.91))
+    friends_content.add_child(friends_count)
 
-    var online_title := Label.new()
-    online_title.text = "● В СЕТИ  ·  2"
-    online_title.add_theme_font_size_override("font_size", 11)
-    online_title.add_theme_color_override("font_color", Color(0.28, 0.9, 0.62))
-    friends_content.add_child(online_title)
+    var friend_data := [
+        ["NV", "NOVA_07", true],
+        ["KR", "KRYPTON", true],
+        ["GH", "GHOST_12", false],
+        ["RX", "REX", true],
+        ["SK", "SKYLINE", false],
+        ["VT", "VORTEX", true],
+        ["BL", "BLAZE", false],
+        ["AX", "AXIOM", true]
+    ]
+    for friend in friend_data:
+        var avatar := Button.new()
+        avatar.text = friend[0]
+        avatar.custom_minimum_size = Vector2(40, 40)
+        avatar.tooltip_text = friend[1] + (" • В сети" if friend[2] else " • Не в сети")
+        avatar.add_theme_font_size_override("font_size", 12)
+        var avatar_style := StyleBoxFlat.new()
+        avatar_style.bg_color = Color(0.13, 0.22, 0.23, 0.96) if friend[2] else Color(0.10, 0.13, 0.14, 0.94)
+        avatar_style.border_color = Color(0.28, 0.85, 0.62, 0.95) if friend[2] else Color(0.35, 0.40, 0.40, 0.65)
+        avatar_style.set_border_width_all(2 if friend[2] else 1)
+        avatar_style.set_corner_radius_all(5)
+        avatar.add_theme_stylebox_override("normal", avatar_style)
+        avatar.pressed.connect(func(): _show_menu_info("ДРУЗЬЯ", "Профиль игрока: " + friend[1] + ". Сетевые приглашения подключим вместе с системой аккаунтов."))
+        friends_content.add_child(avatar)
 
-    for friend_name in ["NOVA_07", "KRYPTON"]:
-        var friend_row := HBoxContainer.new()
-        friend_row.add_theme_constant_override("separation", 7)
-        friends_content.add_child(friend_row)
-        var dot := Label.new()
-        dot.text = "●"
-        dot.add_theme_color_override("font_color", Color(0.25, 0.9, 0.58))
-        friend_row.add_child(dot)
-        var friend_label := Label.new()
-        friend_label.text = friend_name
-        friend_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-        friend_label.add_theme_font_size_override("font_size", 12)
-        friend_row.add_child(friend_label)
-        var invite := Button.new()
-        invite.text = "+"
-        invite.custom_minimum_size = Vector2(30, 28)
-        invite.pressed.connect(func(): _show_menu_info("ПРИГЛАШЕНИЕ", "Список друзей и приглашения подключим к сетевой системе аккаунтов."))
-        friend_row.add_child(invite)
-
-    var offline_title := Label.new()
-    offline_title.text = "НЕ В СЕТИ  ·  1"
-    offline_title.add_theme_font_size_override("font_size", 11)
-    offline_title.add_theme_color_override("font_color", Color(0.56, 0.66, 0.68))
-    friends_content.add_child(offline_title)
-
-    var offline := Label.new()
-    offline.text = "GHOST_12"
-    offline.add_theme_font_size_override("font_size", 12)
-    offline.add_theme_color_override("font_color", Color(0.58, 0.65, 0.67))
-    friends_content.add_child(offline)
-
-    var add_friend := _menu_button(friends_content, "+ ДОБАВИТЬ ДРУГА", Vector2(174, 38))
-    add_friend.add_theme_font_size_override("font_size", 11)
-    add_friend.pressed.connect(func(): _show_menu_info("ДРУЗЬЯ", "Поиск игроков, добавление в друзья и приглашения в группу появятся после подключения аккаунтов."))
-
-    var party := _menu_button(friends_content, "СОЗДАТЬ ГРУППУ", Vector2(174, 38))
-    party.add_theme_font_size_override("font_size", 11)
-    party.pressed.connect(func(): _show_menu_info("ГРУППА", "Совместные группы и приглашения будут доступны после подключения сетевой системы."))
+    var add_friend := Button.new()
+    add_friend.text = "+"
+    add_friend.custom_minimum_size = Vector2(40, 40)
+    add_friend.tooltip_text = "Добавить друга"
+    add_friend.add_theme_font_size_override("font_size", 22)
+    add_friend.pressed.connect(func(): _show_menu_info("ДРУЗЬЯ", "Поиск игроков и добавление в друзья появятся после подключения сетевой системы."))
+    friends_content.add_child(add_friend)
 
     var hint := Label.new()
     hint.text = "ПРОВЕДИ ПАЛЬЦЕМ ПО ОПЕРАТОРУ, ЧТОБЫ ПОВЕРНУТЬ МОДЕЛЬ"
