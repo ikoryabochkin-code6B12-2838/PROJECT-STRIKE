@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#70b7d4"/><stop offset=".58" stop-color="#d8d4b8"/><stop offset="1" stop-color="#e7c58c"/></linearGradient>
+ <linearGradient id="sunwall" x2="0" y2="1"><stop stop-color="#f0d7a8"/><stop offset="1" stop-color="#b9784d"/></linearGradient>
+ <linearGradient id="redwall" x2="0" y2="1"><stop stop-color="#d69a6b"/><stop offset="1" stop-color="#9d5a3e"/></linearGradient>
+ <linearGradient id="ground" x2="0" y2="1"><stop stop-color="#c5b28f"/><stop offset="1" stop-color="#6f685c"/></linearGradient>
+ <linearGradient id="shadow" x2="0" y2="1"><stop stop-color="#584b3d" stop-opacity=".05"/><stop offset="1" stop-color="#42372d" stop-opacity=".58"/></linearGradient>
+ <pattern id="tiles" width="110" height="70" patternUnits="userSpaceOnUse"><path d="M0 0H110M0 0L-35 70M110 0L75 70M55 0L20 70" fill="none" stroke="#f2dfbd" stroke-opacity=".22" stroke-width="2"/></pattern>
+ <filter id="soft"><feGaussianBlur stdDeviation="7"/></filter>
+</defs>
+<rect width="1600" height="900" fill="url(#sky)"/>
+<g fill="#fff" opacity=".42" filter="url(#soft)"><ellipse cx="820" cy="125" rx="150" ry="28"/><ellipse cx="1090" cy="165" rx="130" ry="22"/><ellipse cx="360" cy="155" rx="180" ry="25"/></g>
+<circle cx="1240" cy="115" r="70" fill="#ffe5ae" opacity=".55"/>
+<!-- distant skyline -->
+<g fill="#d9c49e" opacity=".85"><path d="M380 330V235h35v-45h18v45h25v95zM465 330V255h55v-75h17v75h42v75zM560 330V220h40v-42h17v42h37v110zM680 330V250h55v-95h20v95h50v80zM825 330V225h38v-52h18v52h36v105zM950 330V245h60v-90h20v90h44v85z"/></g>
+<!-- left old stone buildings -->
+<path d="M0 215L245 145 510 185 555 570 0 625Z" fill="url(#sunwall)"/>
+<path d="M0 215L245 145 510 185 510 225 245 190 0 260Z" fill="#e9d1a5"/>
+<g stroke="#8f765c" stroke-opacity=".28" stroke-width="5" fill="none"><path d="M35 275L470 235M22 370L488 330M8 475L510 430M0 565L525 520"/></g>
+<g fill="#77543e"><path d="M75 440V340q0-80 65-80t65 80v100z"/><path d="M275 465V355q0-70 65-70t65 70v110z"/></g>
+<g fill="#2d4140"><path d="M91 438V344q0-53 49-53t49 53v94z"/><path d="M292 462V359q0-45 48-45t48 45v103z"/></g>
+<g fill="#f3d9ac"><path d="M58 440V338q0-95 82-95t82 95v102h-18V338q0-74-64-74t-64 74v102z"/><path d="M260 465V355q0-86 80-86t80 86v110h-18V355q0-66-62-66t-62 66v110z"/></g>
+<!-- right terracotta block -->
+<path d="M1050 200L1325 150 1600 210V625L1020 610Z" fill="url(#redwall)"/>
+<path d="M1050 200L1325 150 1600 210V248L1325 190 1050 242Z" fill="#e7bd91"/>
+<g fill="#f0d3a9"><path d="M1130 405V315q0-65 62-65t62 65v90zM1350 405V315q0-65 62-65t62 65v90zM1510 420V330q0-60 50-60t50 60v90z"/></g>
+<g fill="#344b4b"><path d="M1148 402V317q0-45 44-45t44 45v85zM1368 402V317q0-45 44-45t44 45v85zM1526 418V332q0-42 34-42t34 42v86z"/></g>
+<g stroke="#f2d9b8" stroke-width="9" fill="none"><path d="M1118 407V315q0-76 74-76t74 76v92M1338 407V315q0-76 74-76t74 76v92"/></g>
+<!-- balcony and banner -->
+<path d="M1195 218H1520V238H1195Z" fill="#6c5342"/><path d="M1230 238v125l90-22V238" fill="#183f50"/><path d="M1274 260l22 18-22 18-22-18z" fill="none" stroke="#d4b77d" stroke-width="5"/>
+<!-- central courtyard arch -->
+<path d="M585 590V405q0-165 185-165t185 165v185z" fill="#a96c49"/>
+<path d="M620 590V410q0-130 150-130t150 130v180z" fill="#f0d7ac"/>
+<path d="M650 590V415q0-98 120-98t120 98v175z" fill="#536866"/>
+<path d="M680 590V420q0-72 90-72t90 72v170z" fill="#293d3b"/>
+<path d="M585 410q0-165 185-165t185 165" fill="none" stroke="#f3dfb8" stroke-width="18"/>
+<!-- steps -->
+<path d="M500 580H1060V610H500z" fill="#c6a77b"/><path d="M530 610H1030V638H530z" fill="#b08c64"/><path d="M560 638H1000V666H560z" fill="#997655"/>
+<!-- ground -->
+<path d="M0 620L520 570H1080L1600 620V900H0Z" fill="url(#ground)"/>
+<path d="M0 620L520 570H1080L1600 620V900H0Z" fill="url(#tiles)" opacity=".9"/>
+<g stroke="#e9d6b3" stroke-opacity=".28" stroke-width="3"><path d="M0 710L1600 710M0 805L1600 805M250 600L0 900M600 580L380 900M980 580L1120 900M1330 600L1600 900"/></g>
+<!-- palms -->
+<g fill="#28584b"><path d="M150 0Q180 140 135 330Q150 185 105 85Q160 135 150 0Z"/><path d="M145 145Q35 35 0 65Q70 70 145 165Q65 135 30 180Q90 150 145 175Q65 205 52 250Q120 205 150 185Q130 275 165 300Q165 220 165 180Q235 215 270 255Q235 180 170 160Q265 155 300 120Q220 120 160 145Q225 65 235 20Q170 65 145 145Z"/></g>
+<g fill="#2d6654"><path d="M1460 0Q1410 150 1460 340Q1440 190 1500 90Q1440 130 1460 0Z"/><path d="M1460 150Q1350 70 1300 100Q1380 105 1460 170Q1370 155 1335 205Q1405 175 1465 190Q1390 230 1390 270Q1450 225 1475 190Q1460 280 1500 310Q1490 225 1490 185Q1550 235 1600 270Q1560 190 1495 165Q1570 145 1600 105Q1525 120 1460 150Z"/></g>
+<!-- planters, crates, greenery -->
+<g><path d="M45 610h150l-18 105H62z" fill="#9c6746"/><path d="M55 610h130v18H55z" fill="#d2a16b"/><g fill="#31664b"><circle cx="80" cy="585" r="32"/><circle cx="120" cy="570" r="39"/><circle cx="160" cy="590" r="31"/></g></g>
+<g><path d="M1375 625h150l-20 100h-110z" fill="#9b6548"/><path d="M1380 625h140v17h-140z" fill="#d0a16c"/><g fill="#32694b"><circle cx="1410" cy="592" r="34"/><circle cx="1455" cy="575" r="40"/><circle cx="1490" cy="600" r="33"/></g></g>
+<g fill="#8e5c37"><path d="M215 565h110v78H215zM205 555h130v16H205z"/><path d="M1270 580h100v70h-100zM1260 570h120v14h-120z"/></g><g stroke="#573d2c" stroke-width="5"><path d="M215 590h110M270 565v78M1270 600h100M1320 580v70"/></g>
+<!-- sunlight and shadows -->
+<path d="M0 680L560 605 800 900H0Z" fill="url(#shadow)" opacity=".55"/><path d="M1600 675L1100 600 930 900H1600Z" fill="url(#shadow)" opacity=".42"/>
+<rect width="1600" height="900" fill="#f4c98c" opacity=".055"/>
+</svg>
