@@ -2,7 +2,9 @@ extends StaticBody3D
 
 signal activated
 
-const SCANS_TO_ACTIVATE := 3
+var scans_to_activate := 3
+var movement_amount := 1.15
+var movement_speed := 0.8
 
 var scan_progress := 0
 var respawn_time := 0.0
@@ -54,6 +56,25 @@ func _target_material(color: Color) -> StandardMaterial3D:
     material.roughness = 0.3
     return material
 
+func configure_training_mode(mode_name: String) -> void:
+    match mode_name:
+        "REACTION":
+            scans_to_activate = 1
+            movement_amount = 1.8
+            movement_speed = 1.7
+        "SPRAY":
+            scans_to_activate = 5
+            movement_amount = 0.65
+            movement_speed = 0.55
+        "PREFIRE":
+            scans_to_activate = 2
+            movement_amount = 0.35
+            movement_speed = 0.35
+        _:
+            scans_to_activate = 3
+            movement_amount = 1.15
+            movement_speed = 0.8
+
 func register_scan() -> void:
     if not active:
         return
@@ -63,7 +84,7 @@ func register_scan() -> void:
     mesh_node.material_override = _target_material(next_color)
     ring_node.material_override = _target_material(next_color)
     ring_node.scale = Vector3.ONE * (1.0 + blend * 0.12)
-    if scan_progress >= SCANS_TO_ACTIVATE:
+    if scan_progress >= scans_to_activate:
         active = false
         mesh_node.visible = false
         ring_node.visible = false
@@ -74,8 +95,8 @@ func register_scan() -> void:
         activated.emit()
 
 func _process(delta: float) -> void:
-    var phase := Time.get_ticks_msec() * 0.0008 + movement_phase
-    position.x = start_x + sin(phase) * 1.15
+    var phase := Time.get_ticks_msec() * 0.0008 * movement_speed + movement_phase
+    position.x = start_x + sin(phase) * movement_amount
     position.y = start_y + sin(phase * 1.4) * 0.12
     ring_node.rotation.y += delta * 0.9
     if respawn_time > 0.0:
