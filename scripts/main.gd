@@ -3,11 +3,16 @@ extends Node3D
 const PLAYER_SCRIPT := preload("res://scripts/player.gd")
 const TARGET_SCRIPT := preload("res://scripts/target.gd")
 const SKIN_INVENTORY := preload("res://scripts/skin_inventory.gd")
+const ROUND_LENGTH := 120.0
 
 var ammo_label: Label
 var status_label: Label
+var timer_label: Label
 var player: CharacterBody3D
 var score := 0
+var time_left := ROUND_LENGTH
+var round_finished := false
+var result_overlay: ColorRect
 
 func _ready() -> void:
     _build_world()
@@ -16,6 +21,18 @@ func _ready() -> void:
     _build_hud()
     var inventory := SKIN_INVENTORY.new()
     add_child(inventory)
+
+func _process(delta: float) -> void:
+    if round_finished or get_tree().paused:
+        return
+    time_left = maxf(0.0, time_left - delta)
+    timer_label.text = _format_time(time_left)
+    if time_left <= 0.0:
+        _finish_round()
+
+func _format_time(value: float) -> String:
+    var seconds := int(ceil(value))
+    return "%02d:%02d" % [seconds / 60, seconds % 60]
 
 func _material(color: Color, roughness: float = 0.85) -> StandardMaterial3D:
     var mat := StandardMaterial3D.new()
@@ -68,11 +85,17 @@ func _build_world() -> void:
             wall = Vector3(0, 4, 44)
             p = Vector3(22, 1.5, 0)
         _box(self, p, wall, Color(0.12, 0.15, 0.17))
+    # Разнообразные укрытия и тренировочные сектора.
     _box(self, Vector3(-7, 0.8, -5), Vector3(5, 1.6, 2), Color(0.31, 0.34, 0.33))
     _box(self, Vector3(7, 0.8, -8), Vector3(3, 1.6, 5), Color(0.27, 0.31, 0.32))
     _box(self, Vector3(-3, 1.1, 7), Vector3(2.5, 2.2, 4), Color(0.34, 0.32, 0.28))
     _box(self, Vector3(9, 0.6, 6), Vector3(4, 1.2, 2), Color(0.28, 0.33, 0.3))
     _box(self, Vector3(0, 0.5, -14), Vector3(8, 1, 2), Color(0.22, 0.27, 0.29))
+    _box(self, Vector3(-13, 1.0, 1), Vector3(2, 2, 7), Color(0.24, 0.29, 0.30))
+    _box(self, Vector3(14, 1.0, -1), Vector3(2, 2, 7), Color(0.24, 0.29, 0.30))
+    _box(self, Vector3(0, 1.4, 1), Vector3(2, 2.8, 2), Color(0.30, 0.32, 0.29))
+    _box(self, Vector3(-12, 0.55, -15), Vector3(3, 1.1, 2), Color(0.34, 0.31, 0.25))
+    _box(self, Vector3(12, 0.55, -15), Vector3(3, 1.1, 2), Color(0.34, 0.31, 0.25))
 
 func _spawn_targets() -> void:
     var positions := [
@@ -102,11 +125,18 @@ func _build_hud() -> void:
     title.add_theme_color_override("font_color", Color(0.82, 0.94, 0.88))
     layer.add_child(title)
     status_label = Label.new()
-    status_label.text = "МИШЕНИ: 0 / 5   •   WASD — движение   •   ЛКМ — огонь   •   R — перезарядка"
+    status_label.text = "ПОПАДАНИЯ: 0   •   WASD — движение   •   ЛКМ — огонь   •   R — перезарядка"
     status_label.position = Vector2(22, 46)
     status_label.add_theme_font_size_override("font_size", 13)
     status_label.add_theme_color_override("font_color", Color(0.72, 0.82, 0.8))
     layer.add_child(status_label)
+    timer_label = Label.new()
+    timer_label.text = _format_time(ROUND_LENGTH)
+    timer_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+    timer_label.position = Vector2(-125, 18)
+    timer_label.add_theme_font_size_override("font_size", 25)
+    timer_label.add_theme_color_override("font_color", Color(0.9, 1.0, 0.88))
+    layer.add_child(timer_label)
     ammo_label = Label.new()
     ammo_label.text = "30 / 120"
     ammo_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -136,6 +166,13 @@ func _build_hud() -> void:
     reload_button.size = Vector2(92, 48)
     reload_button.pressed.connect(player.reload_weapon)
     layer.add_child(reload_button)
+    var pause_button := Button.new()
+    pause_button.text = "Ⅱ"
+    pause_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+    pause_button.position = Vector2(-58, 60)
+    pause_button.size = Vector2(44, 42)
+    pause_button.pressed.connect(_toggle_pause)
+    layer.add_child(pause_button)
     player.ammo_changed.connect(_on_ammo_changed)
     player.shot_fired.connect(_on_shot_fired)
 
@@ -145,4 +182,65 @@ func _on_ammo_changed(current: int, reserve: int) -> void:
 func _on_shot_fired(hit: bool) -> void:
     if hit:
         score += 1
-        status_label.text = "ПОПАДАНИЕ!   •   СЧЁТ: %d" % score
+        status_label.text = "ПОПАДАНИЯ: %d" % score
+
+func _toggle_pause() -> void:
+    if round_finished:
+        return
+    get_tree().paused = not get_tree().paused
+    if get_tree().paused:
+        _show_overlay("ПАУЗА", "Игра приостановлена", "ПРОДОЛЖИТЬ", _resume_game)
+    elif is_instance_valid(result_overlay):
+        result_overlay.queue_free()
+
+func _resume_game() -> void:
+    get_tree().paused = false
+    if is_instance_valid(result_overlay):
+        result_overlay.queue_free()
+
+func _finish_round() -> void:
+    round_finished = true
+    player.set_physics_process(false)
+    player.set_process_unhandled_input(false)
+    _show_overlay("ВРЕМЯ ВЫШЛО", "Попаданий за раунд: %d" % score, "ИГРАТЬ СНОВА", _restart_round)
+
+func _restart_round() -> void:
+    get_tree().paused = false
+    get_tree().reload_current_scene()
+
+func _show_overlay(heading: String, message: String, button_text: String, action: Callable) -> void:
+    if is_instance_valid(result_overlay):
+        result_overlay.queue_free()
+    result_overlay = ColorRect.new()
+    result_overlay.color = Color(0.015, 0.025, 0.03, 0.88)
+    result_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    result_overlay.process_mode = Node.PROCESS_MODE_ALWAYS
+    get_tree().current_scene.get_node("CanvasLayer") if false else null
+    var panel := VBoxContainer.new()
+    panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+    panel.position = Vector2(-170, -90)
+    panel.size = Vector2(340, 180)
+    panel.add_theme_constant_override("separation", 18)
+    result_overlay.add_child(panel)
+    var title := Label.new()
+    title.text = heading
+    title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    title.add_theme_font_size_override("font_size", 30)
+    panel.add_child(title)
+    var details := Label.new()
+    details.text = message
+    details.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    details.add_theme_font_size_override("font_size", 17)
+    panel.add_child(details)
+    var action_button := Button.new()
+    action_button.text = button_text
+    action_button.custom_minimum_size = Vector2(240, 52)
+    action_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+    action_button.pressed.connect(action)
+    panel.add_child(action_button)
+    var layer := get_node_or_null("HUD")
+    if layer == null:
+        layer = CanvasLayer.new()
+        layer.name = "OverlayLayer"
+        add_child(layer)
+    layer.add_child(result_overlay)
