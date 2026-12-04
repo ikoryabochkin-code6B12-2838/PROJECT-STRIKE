@@ -60,11 +60,11 @@ func _unhandled_input(event: InputEvent) -> void:
                 touch_move = Vector2.ZERO
     elif event is InputEventScreenDrag:
         if event.index == look_finger:
-            var delta := event.position - last_touch
+            var delta: Vector2 = event.position - last_touch
             last_touch = event.position
             _look(delta)
         elif event.index == move_finger:
-            var offset := event.position - move_origin
+            var offset: Vector2 = event.position - move_origin
             touch_move = (offset / 90.0).limit_length(1.0)
 
 func _look(delta: Vector2) -> void:
