@@ -349,7 +349,7 @@ func _build_front_menu() -> void:
     var layer := get_node("HUD") as CanvasLayer
     var menu_background := TextureRect.new()
     menu_background.name = "MenuBackground"
-    menu_background.texture = load("res://assets/menu_background.jpg")
+    menu_background.texture = load("res://assets/menu_background.svg")
     menu_background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     menu_background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
     menu_background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
