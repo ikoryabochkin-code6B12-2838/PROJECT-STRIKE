@@ -16,6 +16,8 @@ const SCAN_RANGE := 120.0
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var camera_pivot: Node3D
 var camera: Camera3D
+var camera_base_height := 0.55
+var bob_time := 0.0
 var scanner: Node3D
 var scanner_base_position := Vector3(0.28, -0.25, -0.52)
 var pulse_light: OmniLight3D
@@ -219,3 +221,8 @@ func _physics_process(delta: float) -> void:
         velocity.x = move_toward(velocity.x, 0.0, SPEED)
         velocity.z = move_toward(velocity.z, 0.0, SPEED)
     move_and_slide()
+    var horizontal_speed := Vector2(velocity.x, velocity.z).length()
+    if horizontal_speed > 0.2 and is_on_floor():
+        bob_time += delta * (13.0 if horizontal_speed > SPEED else 9.0)
+    var bob_offset := sin(bob_time) * 0.018 if horizontal_speed > 0.2 and is_on_floor() else 0.0
+    camera_pivot.position.y = lerpf(camera_pivot.position.y, camera_base_height + bob_offset, minf(1.0, delta * 9.0))
