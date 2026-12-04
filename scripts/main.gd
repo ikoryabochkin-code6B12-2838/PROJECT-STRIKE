@@ -164,7 +164,7 @@ func _build_hud() -> void:
     title.add_theme_color_override("font_color", Color(0.82, 0.94, 0.88))
     layer.add_child(title)
     status_label = Label.new()
-    status_label.text = "ПОПАДАНИЯ: 0   •   WASD — движение   •   ЛКМ — огонь   •   R — перезарядка"
+    status_label.text = "ПОПАДАНИЯ: 0   •   WASD — движение   •   SHIFT — бег   •   SPACE — прыжок"
     status_label.position = Vector2(22, 46)
     status_label.add_theme_font_size_override("font_size", 13)
     status_label.add_theme_color_override("font_color", Color(0.72, 0.82, 0.8))
@@ -198,6 +198,14 @@ func _build_hud() -> void:
     fire_button.add_theme_font_size_override("font_size", 18)
     fire_button.pressed.connect(player.shoot)
     layer.add_child(fire_button)
+    var jump_button := Button.new()
+    jump_button.text = "JUMP"
+    jump_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+    jump_button.position = Vector2(24, -112)
+    jump_button.size = Vector2(88, 64)
+    jump_button.add_theme_font_size_override("font_size", 16)
+    jump_button.pressed.connect(player.jump)
+    layer.add_child(jump_button)
     var reload_button := Button.new()
     reload_button.text = "RELOAD"
     reload_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
