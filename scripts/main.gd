@@ -161,6 +161,7 @@ func _spawn_targets() -> void:
         var target := StaticBody3D.new()
         target.set_script(TARGET_SCRIPT)
         target.position = pos
+        target.configure_training_mode(selected_mode)
         target.activated.connect(_on_target_activated)
         add_child(target)
 
@@ -353,8 +354,8 @@ func _build_front_menu() -> void:
     layer.add_child(front_menu)
     var panel := VBoxContainer.new()
     panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-    panel.position = Vector2(-250, -285)
-    panel.size = Vector2(500, 570)
+    panel.position = Vector2(-minf(250.0, get_viewport().get_visible_rect().size.x * 0.46), -285)
+    panel.size = Vector2(minf(500.0, get_viewport().get_visible_rect().size.x * 0.92), 570)
     panel.add_theme_constant_override("separation", 13)
     front_menu.add_child(panel)
     var eyebrow := Label.new()
@@ -382,8 +383,9 @@ func _build_front_menu() -> void:
     var teams := HBoxContainer.new()
     teams.add_theme_constant_override("separation", 12)
     panel.add_child(teams)
-    var blue := _menu_button(teams, "СИНИЙ ОТРЯД", Vector2(235, 58))
-    var amber := _menu_button(teams, "ЯНТАРНЫЙ ОТРЯД", Vector2(235, 58))
+    var button_width := minf(235.0, (get_viewport().get_visible_rect().size.x * 0.92 - 44.0) / 2.0)
+    var blue := _menu_button(teams, "СИНИЙ ОТРЯД", Vector2(button_width, 58))
+    var amber := _menu_button(teams, "ЯНТАРНЫЙ ОТРЯД", Vector2(button_width, 58))
     blue.pressed.connect(func(): _select_team("СИНИЙ ОТРЯД", blue, amber))
     amber.pressed.connect(func(): _select_team("ЯНТАРНЫЙ ОТРЯД", amber, blue))
     var mode_title := Label.new()
@@ -396,7 +398,7 @@ func _build_front_menu() -> void:
     modes.add_theme_constant_override("v_separation", 10)
     panel.add_child(modes)
     for mode_name in ["RUSH", "REACTION", "SPRAY", "PREFIRE"]:
-        var mode_button := _menu_button(modes, mode_name, Vector2(235, 54))
+        var mode_button := _menu_button(modes, mode_name, Vector2(button_width, 54))
         mode_button.pressed.connect(func(): _select_mode(mode_name))
     mode_label = Label.new()
     mode_label.text = "ВЫБРАНО: СИНИЙ ОТРЯД  •  RUSH"
@@ -405,6 +407,7 @@ func _build_front_menu() -> void:
     mode_label.add_theme_color_override("font_color", Color(0.45, 0.91, 0.78))
     panel.add_child(mode_label)
     var start := _menu_button(panel, "НАЧАТЬ ТРЕНИРОВКУ  →", Vector2(480, 66))
+    start.custom_minimum_size.x = minf(480.0, get_viewport().get_visible_rect().size.x * 0.88)
     start.add_theme_font_size_override("font_size", 21)
     start.pressed.connect(_start_match)
     var foot := Label.new()
@@ -432,6 +435,19 @@ func _start_match() -> void:
     if is_instance_valid(front_menu):
         front_menu.queue_free()
     match_started = true
+    match selected_mode:
+        "REACTION":
+            time_left = 75.0
+        "SPRAY":
+            time_left = 150.0
+        "PREFIRE":
+            time_left = 100.0
+        _:
+            time_left = ROUND_LENGTH
+    timer_label.text = _format_time(time_left)
+    player.configure_training_mode(selected_mode)
+    player.position = Vector3(0, 1.2, 13 if selected_team == "СИНИЙ ОТРЯД" else -13)
+    player.rotation.y = 0.0 if selected_team == "СИНИЙ ОТРЯД" else PI
     player.set_physics_process(true)
     player.set_process_unhandled_input(true)
     status_label.text = "МЕТКИ: 0   •   ЦЕЛИ: 0   •   РЕЖИМ: %s" % selected_mode
