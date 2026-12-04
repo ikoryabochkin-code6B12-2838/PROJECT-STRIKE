@@ -382,61 +382,112 @@ func _build_front_menu() -> void:
     settings.add_theme_font_size_override("font_size", 14)
     settings.pressed.connect(func(): _show_menu_info("НАСТРОЙКИ", "Звук, графика, чувствительность и управление — раздел будет расширен."))
 
-    var play := _menu_button(front_menu, "▶  ИГРАТЬ", Vector2(210, 62))
-    play.anchor_left = 0.5
-    play.anchor_right = 0.5
-    play.anchor_top = 0.17
-    play.anchor_bottom = 0.17
-    play.offset_left = -105
-    play.offset_right = 105
-    play.offset_top = -31
-    play.offset_bottom = 31
-    play.add_theme_font_size_override("font_size", 22)
+    # Главная навигация — одной полосой сверху.
+    var nav := HBoxContainer.new()
+    nav.anchor_left = 0.5
+    nav.anchor_right = 0.5
+    nav.anchor_top = 0.035
+    nav.anchor_bottom = 0.035
+    nav.offset_left = -360
+    nav.offset_right = 360
+    nav.offset_top = 0
+    nav.offset_bottom = 52
+    nav.add_theme_constant_override("separation", 10)
+    front_menu.add_child(nav)
+
+    var play := _menu_button(nav, "▶  ИГРАТЬ", Vector2(132, 48))
+    play.add_theme_font_size_override("font_size", 15)
     play.pressed.connect(_open_mode_selection)
 
-    var inventory := _menu_button(front_menu, "ИНВЕНТАРЬ", Vector2(184, 58))
-    inventory.anchor_left = 0.055
-    inventory.anchor_right = 0.055
-    inventory.anchor_top = 0.43
-    inventory.anchor_bottom = 0.43
-    inventory.offset_left = 0
-    inventory.offset_right = 184
-    inventory.offset_top = -29
-    inventory.offset_bottom = 29
-    inventory.pressed.connect(func(): _show_menu_info("ИНВЕНТАРЬ", "Здесь будут доступны облики, карточки и предметы оператора."))
+    var inventory := _menu_button(nav, "ИНВЕНТАРЬ", Vector2(132, 48))
+    inventory.add_theme_font_size_override("font_size", 14)
+    inventory.pressed.connect(func(): _show_menu_info("ИНВЕНТАРЬ", "Облики, карточки и предметы оператора."))
 
-    var achievements := _menu_button(front_menu, "ДОСТИЖЕНИЯ", Vector2(184, 58))
-    achievements.anchor_left = 0.055
-    achievements.anchor_right = 0.055
-    achievements.anchor_top = 0.59
-    achievements.anchor_bottom = 0.59
-    achievements.offset_left = 0
-    achievements.offset_right = 184
-    achievements.offset_top = -29
-    achievements.offset_bottom = 29
-    achievements.pressed.connect(func(): _show_menu_info("ДОСТИЖЕНИЯ", "Испытания, рекорды и награды за тренировку."))
+    var achievements := _menu_button(nav, "ДОСТИЖЕНИЯ", Vector2(142, 48))
+    achievements.add_theme_font_size_override("font_size", 13)
+    achievements.pressed.connect(func(): _show_menu_info("ДОСТИЖЕНИЯ", "Испытания, рекорды и награды за тренировки."))
 
-    var news := _menu_button(front_menu, "НОВОСТИ", Vector2(184, 58))
-    news.anchor_left = 0.802
-    news.anchor_right = 0.802
-    news.anchor_top = 0.43
-    news.anchor_bottom = 0.43
-    news.offset_left = 0
-    news.offset_right = 184
-    news.offset_top = -29
-    news.offset_bottom = 29
-    news.pressed.connect(func(): _show_menu_info("НОВОСТИ", "Новости проекта, обновления и события появятся здесь."))
+    var news := _menu_button(nav, "НОВОСТИ", Vector2(118, 48))
+    news.add_theme_font_size_override("font_size", 14)
+    news.pressed.connect(func(): _show_menu_info("НОВОСТИ", "Обновления проекта, события и заметки разработчиков."))
 
-    var operators := _menu_button(front_menu, "ОПЕРАТОРЫ", Vector2(184, 58))
-    operators.anchor_left = 0.802
-    operators.anchor_right = 0.802
-    operators.anchor_top = 0.59
-    operators.anchor_bottom = 0.59
-    operators.offset_left = 0
-    operators.offset_right = 184
-    operators.offset_top = -29
-    operators.offset_bottom = 29
+    var operators := _menu_button(nav, "ОПЕРАТОРЫ", Vector2(132, 48))
+    operators.add_theme_font_size_override("font_size", 14)
     operators.pressed.connect(func(): _show_menu_info("ОПЕРАТОРЫ", "Выбор внешнего вида и просмотр доступных операторов."))
+
+    # Правая социальная панель.
+    var friends_panel := PanelContainer.new()
+    friends_panel.name = "FriendsPanel"
+    friends_panel.anchor_left = 1.0
+    friends_panel.anchor_right = 1.0
+    friends_panel.anchor_top = 0.19
+    friends_panel.anchor_bottom = 0.19
+    friends_panel.offset_left = -222
+    friends_panel.offset_right = -22
+    friends_panel.offset_top = 0
+    friends_panel.offset_bottom = 350
+    var friends_style := StyleBoxFlat.new()
+    friends_style.bg_color = Color(0.025, 0.055, 0.065, 0.94)
+    friends_style.border_color = Color(0.12, 0.43, 0.43, 0.85)
+    friends_style.set_border_width_all(1)
+    friends_style.set_corner_radius_all(10)
+    friends_panel.add_theme_stylebox_override("panel", friends_style)
+    front_menu.add_child(friends_panel)
+
+    var friends_content := VBoxContainer.new()
+    friends_content.add_theme_constant_override("separation", 10)
+    friends_panel.add_child(friends_content)
+
+    var friends_title := Label.new()
+    friends_title.text = "СОЦИАЛЬНОЕ"
+    friends_title.add_theme_font_size_override("font_size", 16)
+    friends_title.add_theme_color_override("font_color", Color(0.72, 0.94, 0.9))
+    friends_content.add_child(friends_title)
+
+    var online_title := Label.new()
+    online_title.text = "● В СЕТИ  ·  2"
+    online_title.add_theme_font_size_override("font_size", 11)
+    online_title.add_theme_color_override("font_color", Color(0.28, 0.9, 0.62))
+    friends_content.add_child(online_title)
+
+    for friend_name in ["NOVA_07", "KRYPTON"]:
+        var friend_row := HBoxContainer.new()
+        friend_row.add_theme_constant_override("separation", 7)
+        friends_content.add_child(friend_row)
+        var dot := Label.new()
+        dot.text = "●"
+        dot.add_theme_color_override("font_color", Color(0.25, 0.9, 0.58))
+        friend_row.add_child(dot)
+        var friend_label := Label.new()
+        friend_label.text = friend_name
+        friend_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        friend_label.add_theme_font_size_override("font_size", 12)
+        friend_row.add_child(friend_label)
+        var invite := Button.new()
+        invite.text = "+"
+        invite.custom_minimum_size = Vector2(30, 28)
+        invite.pressed.connect(func(): _show_menu_info("ПРИГЛАШЕНИЕ", "Список друзей и приглашения подключим к сетевой системе аккаунтов."))
+        friend_row.add_child(invite)
+
+    var offline_title := Label.new()
+    offline_title.text = "НЕ В СЕТИ  ·  1"
+    offline_title.add_theme_font_size_override("font_size", 11)
+    offline_title.add_theme_color_override("font_color", Color(0.56, 0.66, 0.68))
+    friends_content.add_child(offline_title)
+
+    var offline := Label.new()
+    offline.text = "GHOST_12"
+    offline.add_theme_font_size_override("font_size", 12)
+    offline.add_theme_color_override("font_color", Color(0.58, 0.65, 0.67))
+    friends_content.add_child(offline)
+
+    var add_friend := _menu_button(friends_content, "+ ДОБАВИТЬ ДРУГА", Vector2(174, 38))
+    add_friend.add_theme_font_size_override("font_size", 11)
+    add_friend.pressed.connect(func(): _show_menu_info("ДРУЗЬЯ", "Поиск игроков, добавление в друзья и приглашения в группу появятся после подключения аккаунтов."))
+
+    var party := _menu_button(friends_content, "СОЗДАТЬ ГРУППУ", Vector2(174, 38))
+    party.add_theme_font_size_override("font_size", 11)
+    party.pressed.connect(func(): _show_menu_info("ГРУППА", "Совместные группы и приглашения будут доступны после подключения сетевой системы."))
 
     var hint := Label.new()
     hint.text = "ПРОВЕДИ ПАЛЬЦЕМ ПО ОПЕРАТОРУ, ЧТОБЫ ПОВЕРНУТЬ МОДЕЛЬ"
