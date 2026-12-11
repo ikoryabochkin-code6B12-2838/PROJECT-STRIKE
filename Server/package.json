@@ -1,0 +1,15 @@
+{
+  "name": "project-strike-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Authoritative realtime multiplayer server for PROJECT-STRIKE",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "ws": "^8.18.3"
+  }
+}
