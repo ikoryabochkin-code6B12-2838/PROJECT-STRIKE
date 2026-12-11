@@ -54,6 +54,18 @@ namespace ProjectStrike
 
         private void Update()
         {
+            if (onlineMatchActive && (network == null || !network.IsConnected))
+            {
+                onlineMatchActive = false;
+                state = ScreenState.Menu;
+                ClearRemotePlayers();
+                if (arenaRoot != null) Destroy(arenaRoot);
+                arenaRoot = null;
+                player = null;
+                playerCamera = null;
+                message = "CONNECTION LOST";
+                messageUntil = Time.time + 3f;
+            }
             if (state != ScreenState.Playing || player == null)
                 return;
 
@@ -557,9 +569,11 @@ namespace ProjectStrike
                 if (GUI.Button(new Rect(14, Screen.height - 50, onlineButtonW, 38), "LEAVE"))
                     network.LeaveRoom();
                 if (room.objective != null && room.objective.state == "idle" &&
+                    network.Team == "alpha" &&
                     GUI.Button(new Rect(onlineButtonW + 24, Screen.height - 94, onlineButtonW, 38), "PLANT"))
                     network.PlantObjective();
                 if (room.objective != null && room.objective.state == "active" &&
+                    network.Team == "bravo" &&
                     GUI.Button(new Rect(onlineButtonW + 24, Screen.height - 94, onlineButtonW, 38), "DEFUSE"))
                     network.DefuseObjective();
             }
