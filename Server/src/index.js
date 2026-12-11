@@ -33,6 +33,18 @@ const publicPlayer = (p) => ({
   id: p.id, name: p.name, team: p.team, ready: p.ready, connected: p.connected,
   position: p.position, yaw: p.yaw, health: p.health, eliminations: p.eliminations, alive: p.alive
 });
+const spawnPlayer = (room, player) => {
+  const teammates = [...room.players.values()].filter((p) => p.team === player.team);
+  const index = Math.max(0, teammates.findIndex((p) => p.id === player.id));
+  const lane = room.mode === "duel" ? 0 : (index - 2) * 1.6;
+  player.position = {
+    x: lane,
+    y: 0,
+    z: player.team === "alpha" ? 3 : 17
+  };
+  player.yaw = player.team === "alpha" ? 0 : 180;
+  player.lastMoveAt = now();
+};
 const roomSnapshot = (room) => ({
   roomId: room.id, mode: room.mode, status: room.status, round: room.round,
   score: room.score, objective: room.objective,
@@ -90,12 +102,13 @@ function joinRoom(player, room) {
        [...room.players.values()].filter((p) => p.team === "bravo").length ? "alpha" : "bravo");
   player.team = team;
   player.ready = false;
-  player.position = team === "alpha" ? { x: -3, y: 0, z: 0 } : { x: 3, y: 0, z: 0 };
+  player.position = { x: 0, y: 0, z: team === "alpha" ? 3 : 17 };
   player.yaw = team === "alpha" ? 0 : 180;
   player.health = 100; player.eliminations = 0; player.deaths = 0;
   player.alive = true; player.ammo = 20; player.lastMoveAt = now(); player.lastFireAt = 0;
   player.roomId = room.id;
   room.players.set(player.id, player);
+  spawnPlayer(room, player);
   send(player.ws, "joined_room", { room: roomSnapshot(room), selfId: player.id });
   notifyState(room);
 }
@@ -112,7 +125,7 @@ function startRound(room) {
   room.objective = { state: room.mode === "duel" ? "none" : "idle", plantedAt: null };
   for (const p of room.players.values()) {
     p.health = 100; p.alive = true; p.ammo = 20;
-    p.position = p.team === "alpha" ? { x: -3, y: 0, z: 0 } : { x: 3, y: 0, z: 0 };
+    spawnPlayer(room, p);
   }
   broadcast(room, "round_started", { round: room.round, durationSeconds: 100, room: roomSnapshot(room) });
   notifyState(room);
@@ -133,6 +146,7 @@ function finishRound(room, reason, winningTeam) {
     room.status = "waiting";
     room.objective = { state: "idle", plantedAt: null };
     notifyState(room);
+    if (room.players.size === MAX_PLAYERS[room.mode]) startRound(room);
   }, 5000);
 }
 
