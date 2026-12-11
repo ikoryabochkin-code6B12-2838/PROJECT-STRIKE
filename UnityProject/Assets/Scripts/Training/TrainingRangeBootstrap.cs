@@ -270,7 +270,8 @@ namespace ProjectStrike
 
         private void Shoot()
         {
-            if (Time.time < nextShot || ammo <= 0 || playerCamera == null)
+            int availableAmmo = onlineMatchActive && network != null ? network.ServerAmmo : ammo;
+            if (Time.time < nextShot || availableAmmo <= 0 || playerCamera == null)
                 return;
 
             nextShot = Time.time + 0.16f;
@@ -468,7 +469,7 @@ namespace ProjectStrike
 
             float x = 0;
             float w = panel.width - 56;
-            GUI.BeginScrollView(new Rect(panel.x + 10, panel.y + 90,
+            onlineScroll = GUI.BeginScrollView(new Rect(panel.x + 10, panel.y + 90,
                 panel.width - 20, panel.height - 102), onlineScroll,
                 new Rect(0, 0, w, 410));
             float y = 0;
