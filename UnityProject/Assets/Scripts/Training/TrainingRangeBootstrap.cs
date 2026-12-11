@@ -483,7 +483,7 @@ namespace ProjectStrike
             float w = panel.width - 56;
             onlineScroll = GUI.BeginScrollView(new Rect(panel.x + 10, panel.y + 90,
                 panel.width - 20, panel.height - 102), onlineScroll,
-                new Rect(0, 0, w, 410));
+                new Rect(0, 0, w, 600));
             float y = 0;
             float row = Mathf.Clamp(panel.height * 0.085f, 25f, 34f);
             GUI.Label(new Rect(x, y, w, 22), "SERVER ADDRESS (WSS)");
@@ -513,10 +513,15 @@ namespace ProjectStrike
             roomCodeInput = GUI.TextField(new Rect(x, y, w, row), roomCodeInput);
             y += row + 5;
             if (GUI.Button(new Rect(x, y, bw, row + 3), "CREATE DUEL")) network.CreateRoom("duel");
-            if (GUI.Button(new Rect(x + bw + gap, y, bw, row + 3), "JOIN ROOM")) network.JoinRoom(roomCodeInput);
-            if (GUI.Button(new Rect(x + (bw + gap) * 2, y, bw, row + 3), "CANCEL")) network.CancelQueue();
+            if (GUI.Button(new Rect(x + bw + gap, y, bw, row + 3), "CREATE 5v5")) network.CreateRoom("competitive");
+            if (GUI.Button(new Rect(x + (bw + gap) * 2, y, bw, row + 3), "CREATE BOMB")) network.CreateRoom("bomb");
+            y += row + 5;
+            if (GUI.Button(new Rect(x, y, bw, row + 3), "JOIN ROOM")) network.JoinRoom(roomCodeInput);
+            if (GUI.Button(new Rect(x + bw + gap, y, bw, row + 3), "CANCEL")) network.CancelQueue();
+            if (GUI.Button(new Rect(x + (bw + gap) * 2, y, bw, row + 3), "DISCONNECT")) network.Disconnect();
             y += row + 6;
             if (GUI.Button(new Rect(x, y, w, row + 2), "BACK")) showOnlineMenu = false;
+            y += row + 5;
             if (!string.IsNullOrEmpty(network.RoomId))
             {
                 GUI.Label(new Rect(x, y, w, 22),
@@ -524,7 +529,19 @@ namespace ProjectStrike
                 y += 24;
                 if (GUI.Button(new Rect(x, y, bw, row + 3), "READY")) network.SetReady(true);
                 if (GUI.Button(new Rect(x + bw + gap, y, bw, row + 3), "LEAVE ROOM")) network.LeaveRoom();
-                if (GUI.Button(new Rect(x + (bw + gap) * 2, y, bw, row + 3), "DISCONNECT")) network.Disconnect();
+                y += row + 5;
+                if (network.CurrentRoom != null && network.CurrentRoom.players != null)
+                {
+                    GUI.Label(new Rect(x, y, w, 22), "PLAYERS");
+                    y += 22;
+                    foreach (PlayerData p in network.CurrentRoom.players)
+                    {
+                        GUI.Label(new Rect(x, y, w, 20),
+                            p.name + "  /  " + p.team.ToUpperInvariant() + "  /  " +
+                            (p.ready ? "READY" : "NOT READY"));
+                        y += 20;
+                    }
+                }
             }
             GUI.EndScrollView();
         }
