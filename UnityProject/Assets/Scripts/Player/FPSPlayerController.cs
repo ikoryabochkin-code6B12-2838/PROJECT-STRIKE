@@ -78,6 +78,11 @@ namespace ProjectStrike
             lookInput = Vector2.zero;
         }
 
+        public void ConfigureCameraPivot(Transform pivot)
+        {
+            cameraPivot = pivot;
+        }
+
         public void SetMoveInput(Vector2 value)
         {
             moveInput = Vector2.ClampMagnitude(value, 1f);
