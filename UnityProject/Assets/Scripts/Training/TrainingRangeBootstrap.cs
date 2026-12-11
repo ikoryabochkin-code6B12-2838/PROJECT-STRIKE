@@ -1,0 +1,313 @@
+using UnityEngine;
+
+namespace ProjectStrike
+{
+    public sealed class TrainingRangeBootstrap : MonoBehaviour
+    {
+        private enum ScreenState { Menu, Playing }
+        private ScreenState state = ScreenState.Menu;
+
+        private FPSPlayerController player;
+        private Camera playerCamera;
+        private int score;
+        private int ammo = 20;
+        private const int MagazineSize = 20;
+        private float nextShot;
+        private float messageUntil;
+        private string message = "TRAINING RANGE";
+        private int leftFinger = -1;
+        private int lookFinger = -1;
+        private Vector2 leftStart;
+        private Vector2 leftCurrent;
+        private Vector2 lastLook;
+        private Vector2 moveValue;
+        private bool reloadRequested;
+
+        private static TrainingRangeBootstrap instance;
+
+        public static void AddScore(int amount)
+        {
+            if (instance != null)
+                instance.score += amount;
+        }
+
+        private void Awake()
+        {
+            instance = this;
+            Application.targetFrameRate = 60;
+            Screen.sleepTimeout = SleepTimeout.NeverSleep;
+        }
+
+        private void Update()
+        {
+            if (state != ScreenState.Playing || player == null)
+                return;
+
+            HandleTouchInput();
+#if UNITY_EDITOR || UNITY_STANDALONE
+            if (Input.GetMouseButtonDown(0))
+                Shoot();
+            if (Input.GetKeyDown(KeyCode.R))
+                Reload();
+#endif
+            if (reloadRequested)
+            {
+                reloadRequested = false;
+                Reload();
+            }
+        }
+
+        private void HandleTouchInput()
+        {
+            for (int i = 0; i < Input.touchCount; i++)
+            {
+                Touch touch = Input.GetTouch(i);
+                Vector2 pos = touch.position;
+
+                if (touch.phase == TouchPhase.Began)
+                {
+                    if (pos.x < Screen.width * 0.45f && leftFinger == -1)
+                    {
+                        leftFinger = touch.fingerId;
+                        leftStart = pos;
+                        leftCurrent = pos;
+                    }
+                    else if (pos.x >= Screen.width * 0.45f && lookFinger == -1)
+                    {
+                        lookFinger = touch.fingerId;
+                        lastLook = pos;
+                    }
+                }
+                else if (touch.fingerId == leftFinger)
+                {
+                    leftCurrent = pos;
+                    Vector2 delta = (leftCurrent - leftStart) / Mathf.Max(1f, Screen.height * 0.12f);
+                    moveValue = Vector2.ClampMagnitude(delta, 1f);
+                    player.SetMoveInput(moveValue);
+                    if (touch.phase == TouchPhase.Ended || touch.phase == TouchPhase.Canceled)
+                    {
+                        leftFinger = -1;
+                        moveValue = Vector2.zero;
+                        player.SetMoveInput(Vector2.zero);
+                    }
+                }
+                else if (touch.fingerId == lookFinger)
+                {
+                    Vector2 delta = pos - lastLook;
+                    lastLook = pos;
+                    player.AddLookInput(delta * 0.12f);
+                    if (touch.phase == TouchPhase.Ended || touch.phase == TouchPhase.Canceled)
+                        lookFinger = -1;
+                }
+            }
+        }
+
+        private void StartTraining()
+        {
+            state = ScreenState.Playing;
+            score = 0;
+            ammo = MagazineSize;
+            TrainingTarget.ResetHits();
+            BuildArena();
+            message = "TRAINING STARTED";
+            messageUntil = Time.time + 2f;
+        }
+
+        private void BuildArena()
+        {
+            CreatePrimitive(PrimitiveType.Plane, "Arena Floor", new Vector3(0, 0, 0),
+                new Vector3(8, 1, 10), new Color(0.19f, 0.22f, 0.23f));
+
+            CreateWall("Back Wall", new Vector3(0, 2, 20), new Vector3(16, 4, 0.5f));
+            CreateWall("Left Wall", new Vector3(-8, 2, 10), new Vector3(0.5f, 4, 20));
+            CreateWall("Right Wall", new Vector3(8, 2, 10), new Vector3(0.5f, 4, 20));
+
+            for (int i = 0; i < 5; i++)
+            {
+                float x = (i - 2) * 2.8f;
+                CreatePrimitive(PrimitiveType.Cube, "Lane Marker",
+                    new Vector3(x, 0.015f, 8), new Vector3(0.06f, 0.02f, 12),
+                    new Color(0.85f, 0.72f, 0.28f));
+            }
+
+            for (int i = 0; i < 4; i++)
+            {
+                float x = (i - 1.5f) * 3.2f;
+                CreateTarget(new Vector3(x, 1.1f, 15f - (i % 2) * 2f));
+            }
+
+            GameObject playerObject = new GameObject("Player");
+            playerObject.transform.position = new Vector3(0, 1.05f, 2);
+            CharacterController cc = playerObject.AddComponent<CharacterController>();
+            cc.height = 1.8f;
+            cc.radius = 0.32f;
+            cc.center = new Vector3(0, 0, 0);
+
+            player = playerObject.AddComponent<FPSPlayerController>();
+            GameObject pivot = new GameObject("Camera Pivot");
+            pivot.transform.SetParent(playerObject.transform, false);
+            pivot.transform.localPosition = new Vector3(0, 0.62f, 0);
+            player.ConfigureCameraPivot(pivot.transform);
+
+            GameObject cameraObject = new GameObject("Player Camera");
+            cameraObject.transform.SetParent(pivot.transform, false);
+            cameraObject.transform.localPosition = Vector3.zero;
+            playerCamera = cameraObject.AddComponent<Camera>();
+            playerCamera.tag = "MainCamera";
+            playerCamera.fieldOfView = 78f;
+            cameraObject.AddComponent<AudioListener>();
+
+            RenderSettings.ambientLight = new Color(0.52f, 0.56f, 0.62f);
+            GameObject sun = new GameObject("Arena Sun");
+            Light light = sun.AddComponent<Light>();
+            light.type = LightType.Directional;
+            light.intensity = 1.1f;
+            sun.transform.rotation = Quaternion.Euler(48, -28, 0);
+        }
+
+        private void CreateTarget(Vector3 position)
+        {
+            GameObject target = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            target.name = "Practice Target";
+            target.transform.position = position;
+            target.transform.localScale = new Vector3(0.8f, 1.1f, 0.55f);
+            target.GetComponent<Renderer>().material.color = new Color(0.88f, 0.34f, 0.18f);
+            target.AddComponent<TrainingTarget>();
+        }
+
+        private void CreateWall(string name, Vector3 position, Vector3 scale)
+        {
+            CreatePrimitive(PrimitiveType.Cube, name, position, scale,
+                new Color(0.28f, 0.32f, 0.34f));
+        }
+
+        private GameObject CreatePrimitive(PrimitiveType type, string name, Vector3 position,
+            Vector3 scale, Color color)
+        {
+            GameObject obj = GameObject.CreatePrimitive(type);
+            obj.name = name;
+            obj.transform.position = position;
+            obj.transform.localScale = scale;
+            Renderer renderer = obj.GetComponent<Renderer>();
+            if (renderer != null)
+                renderer.material.color = color;
+            return obj;
+        }
+
+        private void Shoot()
+        {
+            if (Time.time < nextShot || ammo <= 0 || playerCamera == null)
+                return;
+
+            nextShot = Time.time + 0.16f;
+            ammo--;
+
+            if (Physics.Raycast(playerCamera.transform.position, playerCamera.transform.forward,
+                out RaycastHit hit, 100f))
+            {
+                TrainingTarget target = hit.collider.GetComponent<TrainingTarget>();
+                if (target != null)
+                    target.Hit();
+            }
+        }
+
+        private void Reload()
+        {
+            if (ammo == MagazineSize)
+                return;
+            ammo = MagazineSize;
+            message = "MAGAZINE READY";
+            messageUntil = Time.time + 1.2f;
+        }
+
+        private void OnGUI()
+        {
+            GUI.skin.button.fontSize = Mathf.Max(16, Screen.height / 38);
+            GUI.skin.label.fontSize = Mathf.Max(16, Screen.height / 38);
+
+            if (state == ScreenState.Menu)
+            {
+                DrawMenu();
+                return;
+            }
+
+            DrawHud();
+        }
+
+        private void DrawMenu()
+        {
+            GUI.color = new Color(0.035f, 0.055f, 0.075f, 0.96f);
+            GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
+            GUI.color = Color.white;
+
+            float panelW = Mathf.Min(620, Screen.width - 36);
+            float panelH = Mathf.Min(420, Screen.height - 36);
+            Rect panel = new Rect((Screen.width - panelW) / 2, (Screen.height - panelH) / 2,
+                panelW, panelH);
+
+            GUI.color = new Color(0.08f, 0.12f, 0.15f, 1);
+            GUI.Box(panel, GUIContent.none);
+            GUI.color = Color.white;
+
+            GUIStyle title = new GUIStyle(GUI.skin.label);
+            title.fontSize = Mathf.Max(30, Screen.height / 16);
+            title.fontStyle = FontStyle.Bold;
+            title.alignment = TextAnchor.MiddleCenter;
+            GUI.Label(new Rect(panel.x + 12, panel.y + 38, panel.width - 24, 70),
+                "PROJECT-STRIKE", title);
+
+            GUIStyle subtitle = new GUIStyle(GUI.skin.label);
+            subtitle.fontSize = Mathf.Max(14, Screen.height / 48);
+            subtitle.alignment = TextAnchor.MiddleCenter;
+            GUI.Label(new Rect(panel.x + 18, panel.y + 112, panel.width - 36, 44),
+                "MOBILE FPS  /  TRAINING PROTOTYPE", subtitle);
+
+            Rect button = new Rect(panel.x + panel.width * 0.18f,
+                panel.y + panel.height * 0.62f, panel.width * 0.64f, 58);
+            if (GUI.Button(button, "START TRAINING"))
+                StartTraining();
+
+            GUI.Label(new Rect(panel.x + 16, panel.y + panel.height - 56,
+                panel.width - 32, 34), "First build • Offline practice range");
+        }
+
+        private void DrawHud()
+        {
+            GUI.color = new Color(0.02f, 0.04f, 0.05f, 0.72f);
+            GUI.DrawTexture(new Rect(14, 14, 210, 88), Texture2D.whiteTexture);
+            GUI.color = Color.white;
+            GUI.Label(new Rect(26, 22, 190, 30), "SCORE  " + score);
+            GUI.Label(new Rect(26, 56, 190, 30), "AMMO  " + ammo + " / " + MagazineSize);
+
+            float cx = Screen.width * 0.5f;
+            float cy = Screen.height * 0.5f;
+            GUI.DrawTexture(new Rect(cx - 1, cy - 10, 2, 20), Texture2D.whiteTexture);
+            GUI.DrawTexture(new Rect(cx - 10, cy - 1, 20, 2), Texture2D.whiteTexture);
+
+            float buttonSize = Mathf.Clamp(Screen.height * 0.12f, 64, 112);
+            Rect fire = new Rect(Screen.width - buttonSize - 24,
+                Screen.height - buttonSize - 28, buttonSize, buttonSize);
+            if (GUI.Button(fire, "FIRE"))
+                Shoot();
+
+            Rect reload = new Rect(Screen.width - buttonSize - 24,
+                Screen.height - buttonSize * 2f - 42, buttonSize, 48);
+            if (GUI.Button(reload, "RELOAD"))
+                Reload();
+
+            if (Time.time < messageUntil)
+            {
+                GUIStyle style = new GUIStyle(GUI.skin.label);
+                style.fontSize = 22;
+                style.alignment = TextAnchor.MiddleCenter;
+                GUI.Label(new Rect(0, 100, Screen.width, 40), message, style);
+            }
+
+            GUIStyle hint = new GUIStyle(GUI.skin.label);
+            hint.fontSize = 13;
+            hint.alignment = TextAnchor.LowerCenter;
+            GUI.Label(new Rect(0, Screen.height - 24, Screen.width, 20),
+                "LEFT SIDE: MOVE   •   RIGHT SIDE: LOOK   •   FIRE / RELOAD");
+        }
+    }
+}
