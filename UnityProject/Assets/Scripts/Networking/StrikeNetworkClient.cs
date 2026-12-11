@@ -13,6 +13,7 @@ namespace ProjectStrike
         public string name;
         public string mode;
         public string roomId;
+        public string selfId;
         public int position;
         public int round;
         public int durationSeconds;
@@ -67,6 +68,8 @@ namespace ProjectStrike
         public string RoomId { get; private set; } = "";
         public string CurrentMode { get; private set; } = "";
         public string Team { get; private set; } = "";
+        public string SelfId { get; private set; } = "";
+        public int ServerAmmo { get; private set; } = 20;
         public RoomData CurrentRoom { get; private set; }
         public bool IsConnected => socket != null && socket.State == WebSocketState.Open;
         public event Action<ServerEnvelope> MessageReceived;
@@ -180,6 +183,7 @@ namespace ProjectStrike
             LastMessage = data.type + (string.IsNullOrEmpty(data.message) ? "" : ": " + data.message);
             if (data.type == "joined_room" && data.room != null)
             {
+                SelfId = data.selfId;
                 CurrentRoom = data.room;
                 RoomId = data.room.roomId;
                 CurrentMode = data.room.mode;
@@ -195,6 +199,7 @@ namespace ProjectStrike
                 RoomId = "";
                 CurrentRoom = null;
             }
+            else if (data.type == "ammo") ServerAmmo = data.ammo;
             else if (data.type == "error") Status = "SERVER: " + data.message;
             MessageReceived?.Invoke(data);
         }
