@@ -46,13 +46,13 @@ namespace ProjectStrike
             // Torso, vest and shoulder silhouette
             Part("Torso", PrimitiveType.Capsule, new Vector3(0f, 0.02f, 0f),
                 new Vector3(0.62f, 0.57f, 0.34f), uniform);
-            Part("Protective Vest", PrimitiveType.Cube, new Vector3(0f, 0.04f, 0.185f),
+            Part("Protective Vest", PrimitiveType.Capsule, new Vector3(0f, 0.04f, 0.185f),
                 new Vector3(0.49f, 0.48f, 0.12f), vest);
             Part("Vest Collar", PrimitiveType.Sphere, new Vector3(0f, 0.30f, 0.02f),
                 new Vector3(0.27f, 0.13f, 0.27f), dark);
-            Part("Belt", PrimitiveType.Cube, new Vector3(0f, -0.25f, 0.02f),
+            Part("Belt", PrimitiveType.Capsule, new Vector3(0f, -0.25f, 0.02f),
                 new Vector3(0.49f, 0.09f, 0.29f), dark);
-            Part("Back Pack", PrimitiveType.Cube, new Vector3(0f, 0.05f, -0.22f),
+            Part("Back Pack", PrimitiveType.Capsule, new Vector3(0f, 0.05f, -0.22f),
                 new Vector3(0.35f, 0.42f, 0.16f), dark);
 
             // Arms are separate pivots for simple walk-cycle animation.
@@ -72,7 +72,7 @@ namespace ProjectStrike
                 new Vector3(0.34f, 0.39f, 0.32f), skin);
             Part("Helmet", PrimitiveType.Sphere, new Vector3(0f, 0.70f, -0.005f),
                 new Vector3(0.39f, 0.25f, 0.37f), helmet);
-            Part("Helmet Visor", PrimitiveType.Cube, new Vector3(0f, 0.64f, 0.16f),
+            Part("Helmet Visor", PrimitiveType.Capsule, new Vector3(0f, 0.64f, 0.16f),
                 new Vector3(0.30f, 0.045f, 0.12f), dark);
             Part("Shoulder Left", PrimitiveType.Sphere, new Vector3(-0.38f, 0.24f, 0f),
                 new Vector3(0.23f, 0.19f, 0.23f), vest);
