@@ -318,6 +318,12 @@ namespace ProjectStrike
             {
                 if (remotePlayers.TryGetValue(data.playerId, out GameObject avatar))
                     avatar.SetActive(false);
+                if (data.playerId == network.SelfId)
+                {
+                    if (player != null) player.enabled = false;
+                    message = "YOU ARE OUT — WAIT FOR NEXT ROUND";
+                    messageUntil = Time.time + 3f;
+                }
             }
             else if (data.type == "left_room")
             {
@@ -329,23 +335,10 @@ namespace ProjectStrike
                 player = null;
                 playerCamera = null;
             }
-            else if (data.type == "player_eliminated" && data.playerId == network.SelfId)
-            {
-                if (player != null) player.enabled = false;
-                message = "YOU ARE OUT — WAIT FOR NEXT ROUND";
-                messageUntil = Time.time + 3f;
-            }
             else if (data.type == "round_ended")
             {
                 message = "ROUND FINISHED";
                 messageUntil = Time.time + 3f;
-            }
-            else if (data.type == "room_state" && data.room != null &&
-                data.room.status == "waiting" && onlineMatchActive)
-            {
-                onlineMatchActive = false;
-                state = ScreenState.Menu;
-                ClearRemotePlayers();
             }
         }
 
