@@ -44,8 +44,9 @@ namespace ProjectStrike
             Vector2 keyboard = new Vector2(
                 Input.GetAxisRaw("Horizontal"),
                 Input.GetAxisRaw("Vertical"));
-            if (keyboard.sqrMagnitude > 0.001f)
-                moveInput = Vector2.ClampMagnitude(keyboard, 1f);
+            moveInput = Vector2.ClampMagnitude(keyboard, 1f);
+            if (Input.GetMouseButton(1))
+                lookInput += new Vector2(Input.GetAxis("Mouse X"), Input.GetAxis("Mouse Y")) * 8f;
 #endif
         }
 
