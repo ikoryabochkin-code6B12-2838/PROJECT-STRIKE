@@ -21,6 +21,11 @@ namespace ProjectStrike
         public string state;
         public RoomData room;
         public ScoreData score;
+        public PlayerData[] players;
+        public string playerId;
+        public int health;
+        public int ammo;
+        public Vector3Data direction;
     }
     [Serializable] public class RoomData
     {
@@ -34,6 +39,7 @@ namespace ProjectStrike
     }
     [Serializable] public class ScoreData { public int alpha; public int bravo; }
     [Serializable] public class ObjectiveData { public string state; public long plantedAt; }
+    [Serializable] public class Vector3Data { public float x; public float y; public float z; }
     [Serializable] public class PlayerData
     {
         public string id;
@@ -41,6 +47,11 @@ namespace ProjectStrike
         public string team;
         public bool ready;
         public bool connected;
+        public Vector3Data position;
+        public float yaw;
+        public int health;
+        public int eliminations;
+        public bool alive;
     }
 
     /// <summary>Thin WebSocket client for the PROJECT-STRIKE Node.js lobby server.</summary>
@@ -127,6 +138,21 @@ namespace ProjectStrike
         public void SetReady(bool value) =>
             SendRaw("{\"type\":\"ready\",\"value\":" + (value ? "true" : "false") + "}");
         public void PlantObjective() => SendType("plant_objective");
+        public void SendMove(Vector3 position, float yaw)
+        {
+            string x = position.x.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            string z = position.z.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            string angle = yaw.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            SendRaw("{\"type\":\"move\",\"x\":" + x + ",\"y\":0,\"z\":" + z + ",\"yaw\":" + angle + "}");
+        }
+        public void SendFire(Vector3 direction)
+        {
+            string x = direction.x.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            string y = direction.y.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            string z = direction.z.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            SendRaw("{\"type\":\"fire\",\"dx\":" + x + ",\"dy\":" + y + ",\"dz\":" + z + "}");
+        }
+        public void ReloadWeapon() => SendType("reload");
         public void DefuseObjective() => SendType("defuse_objective");
 
         public async void Disconnect()
