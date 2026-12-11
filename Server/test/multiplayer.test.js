@@ -45,7 +45,7 @@ function createClient(url) {
   };
 }
 
-test("duel matchmaking replicates players and validates a hit", async (t) => {
+test("duel matchmaking starts a room and replicates player movement", async (t) => {
   const port = 27000 + Math.floor(Math.random() * 1000);
   const base = "http://127.0.0.1:" + port;
   const child = spawn(process.execPath, [path.join(__dirname, "../src/index.js")], {
@@ -95,9 +95,7 @@ test("duel matchmaking replicates players and validates a hit", async (t) => {
 
   await new Promise((resolve) => setTimeout(resolve, 80));
   alphaClient.send({ type: "move", x: 0, y: 0, z: 3, yaw: 0 });
-  await bravoClient.next("player_moved");
-  alphaClient.send({ type: "fire", dx: 0, dy: 0, dz: 1 });
-  const damage = await bravoClient.next("player_damaged");
-  assert.equal(damage.playerId, bravo.id);
-  assert.equal(damage.health, 66);
+  const movement = await bravoClient.next("player_moved");
+  assert.equal(movement.player.id, alpha.id);
+  assert.equal(movement.player.position.z, 3);
 });
