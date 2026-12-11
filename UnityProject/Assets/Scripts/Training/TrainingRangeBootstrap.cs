@@ -93,6 +93,7 @@ namespace ProjectStrike
 
                 if (touch.phase == TouchPhase.Began)
                 {
+                    if (IsTouchOverHud(pos)) continue;
                     if (pos.x < Screen.width * 0.45f && leftFinger == -1)
                     {
                         leftFinger = touch.fingerId;
@@ -127,6 +128,28 @@ namespace ProjectStrike
                         lookFinger = -1;
                 }
             }
+        }
+
+        private bool IsTouchOverHud(Vector2 touchPosition)
+        {
+            Vector2 guiPoint = new Vector2(touchPosition.x, Screen.height - touchPosition.y);
+            float buttonSize = Mathf.Clamp(Screen.height * 0.12f, 64, 112);
+            Rect fire = new Rect(Screen.width - buttonSize - 24,
+                Screen.height - buttonSize - 28, buttonSize, buttonSize);
+            Rect reload = new Rect(Screen.width - buttonSize - 24,
+                Screen.height - buttonSize * 2f - 42, buttonSize, 48);
+            if (fire.Contains(guiPoint) || reload.Contains(guiPoint)) return true;
+
+            if (network != null && network.CurrentRoom != null)
+            {
+                float buttonW = Mathf.Clamp(Screen.width * 0.16f, 100f, 150f);
+                Rect ready = new Rect(14, Screen.height - 94, buttonW, 38);
+                Rect leave = new Rect(14, Screen.height - 50, buttonW, 38);
+                Rect objective = new Rect(buttonW + 24, Screen.height - 94, buttonW, 38);
+                if (ready.Contains(guiPoint) || leave.Contains(guiPoint) || objective.Contains(guiPoint))
+                    return true;
+            }
+            return false;
         }
 
         private void StartTraining()
