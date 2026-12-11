@@ -70,6 +70,7 @@ namespace ProjectStrike
         public string Team { get; private set; } = "";
         public string SelfId { get; private set; } = "";
         public int ServerAmmo { get; private set; } = 20;
+        public int LocalHealth { get; private set; } = 100;
         public RoomData CurrentRoom { get; private set; }
         public bool IsConnected => socket != null && socket.State == WebSocketState.Open;
         public event Action<ServerEnvelope> MessageReceived;
@@ -200,6 +201,7 @@ namespace ProjectStrike
                 CurrentRoom = null;
             }
             else if (data.type == "ammo") ServerAmmo = data.ammo;
+            else if (data.type == "player_damaged" && data.playerId == SelfId) LocalHealth = data.health;
             else if (data.type == "error") Status = "SERVER: " + data.message;
             MessageReceived?.Invoke(data);
         }
