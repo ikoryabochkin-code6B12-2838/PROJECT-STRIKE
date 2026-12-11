@@ -188,12 +188,14 @@ namespace ProjectStrike
                 CurrentRoom = data.room;
                 RoomId = data.room.roomId;
                 CurrentMode = data.room.mode;
+                RefreshSelfState();
             }
             else if (data.type == "room_state" && data.room != null)
             {
                 CurrentRoom = data.room;
                 RoomId = data.room.roomId;
                 CurrentMode = data.room.mode;
+                RefreshSelfState();
             }
             else if (data.type == "left_room" || data.type == "queue_cancelled")
             {
@@ -204,6 +206,18 @@ namespace ProjectStrike
             else if (data.type == "player_damaged" && data.playerId == SelfId) LocalHealth = data.health;
             else if (data.type == "error") Status = "SERVER: " + data.message;
             MessageReceived?.Invoke(data);
+        }
+
+        private void RefreshSelfState()
+        {
+            if (CurrentRoom == null || CurrentRoom.players == null) return;
+            foreach (PlayerData p in CurrentRoom.players)
+            {
+                if (p.id != SelfId) continue;
+                Team = p.team ?? "";
+                LocalHealth = p.health;
+                break;
+            }
         }
 
         private void Update()
