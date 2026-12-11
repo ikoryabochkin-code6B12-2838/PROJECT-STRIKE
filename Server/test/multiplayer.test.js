@@ -93,6 +93,7 @@ test("duel matchmaking replicates players and validates a hit", async (t) => {
   const alphaClient = aJoined.selfId === alpha.id ? a : b;
   const bravoClient = aJoined.selfId === bravo.id ? a : b;
 
+  await new Promise((resolve) => setTimeout(resolve, 80));
   alphaClient.send({ type: "move", x: 0, y: 0, z: 3, yaw: 0 });
   await bravoClient.next("player_moved");
   alphaClient.send({ type: "fire", dx: 0, dy: 0, dz: 1 });
