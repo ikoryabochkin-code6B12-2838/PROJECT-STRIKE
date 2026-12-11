@@ -25,6 +25,10 @@ npm start
 
 The server listens on port 2567 by default. Check `http://localhost:2567/health`.
 
+## Automated smoke test
+
+Run `npm test` from this folder. The test starts a temporary local server, creates a duel room with two test clients, verifies the round starts, and checks that player movement is broadcast to the other client. GitHub Actions is configured to run this test when files under `Server/` change.
+
 ## WebSocket protocol (JSON)
 
 Connect to `ws://HOST:2567`. The server sends `hello`. Then send:
