@@ -229,9 +229,10 @@ function handleMessage(player, message) {
     case "move": {
       if (!room || room.status !== "playing" || !player.alive) return;
       const x = Number(message.x), y = Number(message.y), z = Number(message.z), yaw = Number(message.yaw);
-      if (![x, y, z, yaw].every(Number.isFinite) || Math.abs(x) > 48 || y < -2 || y > 8 || Math.abs(z) > 48)
+      if (![x, y, z, yaw].every(Number.isFinite) || x < -7.5 || x > 7.5 || y < -2 || y > 8 || z < 0.5 || z > 19.5)
         return send(player.ws, "error", { message: "Invalid movement state." });
       const t = now();
+      if (t - player.lastMoveAt < 25) return;
       const elapsed = Math.max(0.02, Math.min(0.25, (t - player.lastMoveAt) / 1000));
       const dx = x - player.position.x, dy = y - player.position.y, dz = z - player.position.z;
       const distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
