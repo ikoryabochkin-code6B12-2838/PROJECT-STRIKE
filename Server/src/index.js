@@ -229,7 +229,8 @@ wss.on("connection", (ws) => {
     }
     if (JOIN_SECRET && message.type === "authenticate") {
       if (message.secret !== JOIN_SECRET) return send(ws, "error", { message: "Authentication failed." });
-      player.name = String(message.name || "Player").slice(0, 20);
+      player.authenticated = true;
+      player.name = String(message.name || "Player").replace(/[<>]/g, "").slice(0, 20) || "Player";
       return send(ws, "authenticated", { playerId: player.id, name: player.name });
     }
     if (JOIN_SECRET && !player.authenticated && message.type !== "authenticate") {
