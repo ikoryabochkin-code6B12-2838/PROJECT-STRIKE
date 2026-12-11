@@ -30,6 +30,7 @@ namespace ProjectStrike
         private string roomCodeInput = "";
         private Vector2 onlineScroll;
         private readonly Dictionary<string, GameObject> remotePlayers = new Dictionary<string, GameObject>();
+        private readonly Dictionary<string, Vector3> remoteTargets = new Dictionary<string, Vector3>();
         private float nextNetworkMove;
         private bool onlineMatchActive;
         private GameObject arenaRoot;
@@ -57,6 +58,12 @@ namespace ProjectStrike
                 return;
 
             HandleTouchInput();
+            foreach (KeyValuePair<string, GameObject> entry in remotePlayers)
+            {
+                if (entry.Value != null && remoteTargets.TryGetValue(entry.Key, out Vector3 target))
+                    entry.Value.transform.position = Vector3.Lerp(entry.Value.transform.position,
+                        target, Time.deltaTime * 12f);
+            }
             if (onlineMatchActive && network != null && network.IsConnected &&
                 network.CurrentRoom != null && network.CurrentRoom.status == "playing" &&
                 Time.time >= nextNetworkMove)
@@ -299,6 +306,7 @@ namespace ProjectStrike
                 (data.type == "room_state" && data.room != null && data.room.status == "playing"))
             {
                 if (!onlineMatchActive) StartOnlineArena();
+                if (player != null) player.enabled = true;
                 if (data.room != null) ApplyRoomPlayers(data.room.players);
                 else if (network.CurrentRoom != null) ApplyRoomPlayers(network.CurrentRoom.players);
             }
@@ -323,6 +331,7 @@ namespace ProjectStrike
             }
             else if (data.type == "player_eliminated" && data.playerId == network.SelfId)
             {
+                if (player != null) player.enabled = false;
                 message = "YOU ARE OUT — WAIT FOR NEXT ROUND";
                 messageUntil = Time.time + 3f;
             }
@@ -387,7 +396,8 @@ namespace ProjectStrike
             }
             avatar.SetActive(data.alive);
             Vector3 target = new Vector3(data.position.x, 1f, data.position.z);
-            avatar.transform.position = Vector3.Lerp(avatar.transform.position, target, 0.55f);
+            if (!remoteTargets.ContainsKey(data.id)) avatar.transform.position = target;
+            remoteTargets[data.id] = target;
             avatar.transform.rotation = Quaternion.Euler(0f, data.yaw, 0f);
         }
 
@@ -396,6 +406,7 @@ namespace ProjectStrike
             foreach (GameObject avatar in remotePlayers.Values)
                 if (avatar != null) Destroy(avatar);
             remotePlayers.Clear();
+            remoteTargets.Clear();
         }
 
         private void DrawMenu()
@@ -520,6 +531,8 @@ namespace ProjectStrike
                     "ONLINE " + room.mode.ToUpperInvariant() + "  " + room.status.ToUpperInvariant());
                 GUI.Label(new Rect(14, 134, 310, 24),
                     "ROUND " + room.round + "  " + room.score.alpha + " : " + room.score.bravo);
+                GUI.Label(new Rect(14, 158, 310, 24),
+                    "HP " + network.LocalHealth + "   TEAM " + network.Team.ToUpperInvariant());
                 float onlineButtonW = Mathf.Clamp(Screen.width * 0.16f, 100f, 150f);
                 if (GUI.Button(new Rect(14, Screen.height - 94, onlineButtonW, 38), "READY"))
                     network.SetReady(true);
