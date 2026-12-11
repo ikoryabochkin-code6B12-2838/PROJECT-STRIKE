@@ -997,8 +997,7 @@
               Array.from(capSelect.options).forEach((opt) => {
                 const v = parseInt(opt.value, 10);
                 opt.disabled = v > displayCaps.maxFps;
-                if (v > displayCaps.maxFps) opt.textContent = `${v} FPS (неподд.)`;
-              });
+                if (v > displayCaps.maxFps) opt.textContent = `${v} FPS (неподд.)`;              });
               if (parseInt(capSelect.value, 10) > displayCaps.maxFps) {
                 capSelect.value = String(displayCaps.maxFps);
               }
@@ -1471,7 +1470,7 @@
         selectedPrimary: 'ak47',
         selectedSecondary: 'usp_s',
         selectedMode: 'competitive',
-        selectedMap: 'mirage_dust',
+        selectedMap: 'mirage',
         selectedSide: 'CT',
         stats: { wins: 0, kills: 0, hs: 0, c4: 0, mvp: 0 },
         settings: {
@@ -1997,8 +1996,7 @@
       sunLight.shadow.camera.near = 4;
       sunLight.shadow.camera.far = 120;
       const d = 44;
-      sunLight.shadow.camera.left = -d;
-      sunLight.shadow.camera.right = d;
+      sunLight.shadow.camera.left = -d;      sunLight.shadow.camera.right = d;
       sunLight.shadow.camera.top = d;
       sunLight.shadow.camera.bottom = -d;
       sunLight.shadow.bias = -0.0005;
@@ -2473,7 +2471,7 @@
         paused: false,
         hudEditMode: false,
         mode: 'competitive',
-        mapId: 'mirage_dust',
+        mapId: 'mirage',
         side: 'CT',
         round: 1,
         roundTimer: 115,
@@ -2617,7 +2615,7 @@
 
       function spawn5v5Roster() {
         clearMatchEntities();
-        const mapCfg = MAPS[gameState.mapId] || MAPS.mirage_dust;
+        const mapCfg = MAPS[gameState.mapId] || MAPS.mirage;
         const primary = saveData.selectedPrimary || 'ak47';
 
         const player = createCombatant('OPERATIVE', gameState.side, true, mapCfg.tSpawn.x, mapCfg.tSpawn.z, primary);
@@ -2815,7 +2813,7 @@
           if (gameState.mode === 'deathmatch') {
             setTimeout(() => {
               if (!gameState.active || gameState.paused) return;
-              const mapCfg = MAPS[gameState.mapId] || MAPS.mirage_dust;
+              const mapCfg = MAPS[gameState.mapId] || MAPS.mirage;
               const sp = target.team === 'CT' ? mapCfg.ctSpawn : mapCfg.tSpawn;
               target.x = sp.x + (Math.random() - 0.5) * 6;
               target.z = sp.z + (Math.random() - 0.5) * 6;
@@ -2997,8 +2995,7 @@
 
           if (hitBot && wallTrace.dmgMultiplier > 0) {
             applyDamageToCombatant(hitBot, w.damage * wallTrace.dmgMultiplier, p, isHs, w.name);
-          }
-        }
+          }        }
 
         if (p.ammo === 0 && p.reserve > 0) {
           startPlayerReload();
@@ -3094,7 +3091,7 @@
         }
 
         if (!c4.planted && p.team === 'T') {
-          const cfg = MAPS[gameState.mapId] || MAPS.mirage_dust;
+          const cfg = MAPS[gameState.mapId] || MAPS.mirage;
           const site = cfg.bombsites.find((s) => Math.hypot(p.x - s.x, p.z - s.z) <= s.r);
           if (site) {
             c4.plantProgress += 0.55;
@@ -3183,7 +3180,7 @@
         const p = gameState.player;
 
         // Bombsites A & B
-        const cfg = MAPS[gameState.mapId] || MAPS.mirage_dust;
+        const cfg = MAPS[gameState.mapId] || MAPS.mirage;
         cfg.bombsites.forEach((s) => {
           const sx = cx + (s.x - p.x) * scale;
           const sy = cy + (s.z - p.z) * scale;
@@ -3248,7 +3245,7 @@
             if (enemy) {
               b.botTarget = { x: enemy.x + (Math.random() - 0.5) * 3, z: enemy.z + (Math.random() - 0.5) * 3 };
             } else {
-              const cfg = MAPS[gameState.mapId] || MAPS.mirage_dust;
+              const cfg = MAPS[gameState.mapId] || MAPS.mirage;
               const site = cfg.bombsites[Math.floor(Math.random() * cfg.bombsites.length)];
               b.botTarget = { x: site.x + (Math.random() - 0.5) * 6, z: site.z + (Math.random() - 0.5) * 6 };
             }
@@ -3997,8 +3994,7 @@
         slotWrap.innerHTML = '';
         [1, 2, 3, 4].forEach((s) => {
           const wid = p.weapons[s];
-          if (!wid) return;
-          const w = WEAPONS[wid];
+          if (!wid) return;          const w = WEAPONS[wid];
           const active = p.activeSlot === s;
           const btn = document.createElement('button');
           btn.className = `px-2 py-0.5 rounded-lg text-[10px] font-bold cursor-pointer ${active ? 'bg-amber-400 text-slate-950' : 'bg-slate-800/80 text-slate-300'}`;
