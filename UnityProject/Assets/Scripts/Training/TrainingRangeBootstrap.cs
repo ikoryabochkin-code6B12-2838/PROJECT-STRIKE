@@ -32,6 +32,7 @@ namespace ProjectStrike
         private readonly Dictionary<string, GameObject> remotePlayers = new Dictionary<string, GameObject>();
         private float nextNetworkMove;
         private bool onlineMatchActive;
+        private GameObject arenaRoot;
 
         private static TrainingRangeBootstrap instance;
 
@@ -134,6 +135,9 @@ namespace ProjectStrike
 
         private void BuildArena()
         {
+            ClearRemotePlayers();
+            if (arenaRoot != null) Destroy(arenaRoot);
+            arenaRoot = new GameObject("Generated Arena");
             CreatePrimitive(PrimitiveType.Plane, "Arena Floor", new Vector3(0, 0, 0),
                 new Vector3(8, 1, 10), new Color(0.19f, 0.22f, 0.23f));
 
@@ -161,6 +165,7 @@ namespace ProjectStrike
             CreatePatrolBot(new Vector3(3.2f, 1.1f, 13f), new Color(0.72f, 0.48f, 0.9f));
 
             GameObject playerObject = new GameObject("Player");
+            playerObject.transform.SetParent(arenaRoot.transform, false);
             playerObject.transform.position = new Vector3(0, 1.05f, 2);
             CharacterController cc = playerObject.AddComponent<CharacterController>();
             cc.height = 1.8f;
@@ -183,6 +188,7 @@ namespace ProjectStrike
 
             RenderSettings.ambientLight = new Color(0.52f, 0.56f, 0.62f);
             GameObject sun = new GameObject("Arena Sun");
+            sun.transform.SetParent(arenaRoot.transform, false);
             Light light = sun.AddComponent<Light>();
             light.type = LightType.Directional;
             light.intensity = 1.1f;
@@ -192,6 +198,7 @@ namespace ProjectStrike
         private void CreateTarget(Vector3 position)
         {
             GameObject target = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            target.transform.SetParent(arenaRoot.transform, true);
             target.name = "Practice Target";
             target.transform.position = position;
             target.transform.localScale = new Vector3(0.8f, 1.1f, 0.55f);
@@ -202,6 +209,7 @@ namespace ProjectStrike
         private void CreatePatrolBot(Vector3 position, Color color)
         {
             GameObject bot = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            bot.transform.SetParent(arenaRoot.transform, true);
             bot.name = "Moving Practice Bot";
             bot.transform.position = position;
             bot.transform.localScale = new Vector3(0.72f, 1.05f, 0.58f);
@@ -220,6 +228,7 @@ namespace ProjectStrike
             Vector3 scale, Color color)
         {
             GameObject obj = GameObject.CreatePrimitive(type);
+            if (arenaRoot != null) obj.transform.SetParent(arenaRoot.transform, true);
             obj.name = name;
             obj.transform.position = position;
             obj.transform.localScale = scale;
@@ -301,6 +310,21 @@ namespace ProjectStrike
             {
                 if (remotePlayers.TryGetValue(data.playerId, out GameObject avatar))
                     avatar.SetActive(false);
+            }
+            else if (data.type == "left_room")
+            {
+                onlineMatchActive = false;
+                state = ScreenState.Menu;
+                ClearRemotePlayers();
+                if (arenaRoot != null) Destroy(arenaRoot);
+                arenaRoot = null;
+                player = null;
+                playerCamera = null;
+            }
+            else if (data.type == "player_eliminated" && data.playerId == network.SelfId)
+            {
+                message = "YOU ARE OUT — WAIT FOR NEXT ROUND";
+                messageUntil = Time.time + 3f;
             }
             else if (data.type == "round_ended")
             {
