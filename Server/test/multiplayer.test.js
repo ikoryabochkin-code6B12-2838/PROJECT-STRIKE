@@ -82,6 +82,7 @@ test("duel matchmaking replicates players and validates a hit", async (t) => {
 
   a.send({ type: "queue", mode: "duel" });
   b.send({ type: "queue", mode: "duel" });
+  const [aJoined, bJoined] = await Promise.all([a.next("joined_room"), b.next("joined_room")]);
   const [aRound, bRound] = await Promise.all([a.next("round_started"), b.next("round_started")]);
   assert.equal(aRound.room.status, "playing");
   assert.equal(bRound.room.players.length, 2);
@@ -89,11 +90,13 @@ test("duel matchmaking replicates players and validates a hit", async (t) => {
   const alpha = aRound.room.players.find((p) => p.team === "alpha");
   const bravo = aRound.room.players.find((p) => p.team === "bravo");
   assert.ok(alpha && bravo);
+  const alphaClient = aJoined.selfId === alpha.id ? a : b;
+  const bravoClient = aJoined.selfId === bravo.id ? a : b;
 
-  a.send({ type: "move", x: 0, y: 0, z: 4, yaw: 0 });
-  await b.next("player_moved");
-  a.send({ type: "fire", dx: 0, dy: 0, dz: 1 });
-  const damage = await b.next("player_damaged");
+  alphaClient.send({ type: "move", x: 0, y: 0, z: 4, yaw: 0 });
+  await bravoClient.next("player_moved");
+  alphaClient.send({ type: "fire", dx: 0, dy: 0, dz: 1 });
+  const damage = await bravoClient.next("player_damaged");
   assert.equal(damage.playerId, bravo.id);
   assert.equal(damage.health, 66);
 });
