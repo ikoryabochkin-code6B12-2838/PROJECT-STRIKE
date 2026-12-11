@@ -415,13 +415,8 @@ namespace ProjectStrike
                 data.position == null) return;
             if (!remotePlayers.TryGetValue(data.id, out GameObject avatar))
             {
-                avatar = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+                avatar = StylizedPlayerAvatar.Create(data.name, data.team);
                 avatar.name = "Remote Player " + data.name;
-                avatar.transform.localScale = new Vector3(0.72f, 1f, 0.72f);
-                Renderer renderer = avatar.GetComponent<Renderer>();
-                renderer.material.color = data.team == "alpha"
-                    ? new Color(0.2f, 0.55f, 0.95f)
-                    : new Color(0.95f, 0.48f, 0.18f);
                 remotePlayers[data.id] = avatar;
             }
             avatar.SetActive(data.alive);
