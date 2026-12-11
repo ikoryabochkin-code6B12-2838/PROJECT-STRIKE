@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace ProjectStrike
@@ -28,6 +29,9 @@ namespace ProjectStrike
         private string playerNameInput = "Player";
         private string roomCodeInput = "";
         private Vector2 onlineScroll;
+        private readonly Dictionary<string, GameObject> remotePlayers = new Dictionary<string, GameObject>();
+        private float nextNetworkMove;
+        private bool onlineMatchActive;
 
         private static TrainingRangeBootstrap instance;
 
@@ -41,6 +45,7 @@ namespace ProjectStrike
         {
             instance = this;
             network = gameObject.AddComponent<StrikeNetworkClient>();
+            network.MessageReceived += HandleNetworkMessage;
             Application.targetFrameRate = 60;
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
         }
@@ -51,6 +56,13 @@ namespace ProjectStrike
                 return;
 
             HandleTouchInput();
+            if (onlineMatchActive && network != null && network.IsConnected &&
+                network.CurrentRoom != null && network.CurrentRoom.status == "playing" &&
+                Time.time >= nextNetworkMove)
+            {
+                nextNetworkMove = Time.time + 0.08f;
+                network.SendMove(player.transform.position, player.transform.eulerAngles.y);
+            }
 #if UNITY_EDITOR || UNITY_STANDALONE
             if (Input.GetMouseButtonDown(0))
                 Shoot();
@@ -223,6 +235,15 @@ namespace ProjectStrike
                 return;
 
             nextShot = Time.time + 0.16f;
+            if (onlineMatchActive && network != null && network.CurrentRoom != null &&
+                network.CurrentRoom.status == "playing")
+            {
+                Vector3 aim = playerCamera.transform.forward;
+                aim.y = 0f;
+                if (aim.sqrMagnitude > 0.001f) aim.Normalize();
+                network.SendFire(aim);
+                return;
+            }
             ammo--;
 
             if (Physics.Raycast(playerCamera.transform.position, playerCamera.transform.forward,
@@ -238,6 +259,11 @@ namespace ProjectStrike
         {
             if (ammo == MagazineSize)
                 return;
+            if (onlineMatchActive && network != null && network.CurrentRoom != null)
+            {
+                network.ReloadWeapon();
+                return;
+            }
             ammo = MagazineSize;
             message = "MAGAZINE READY";
             messageUntil = Time.time + 1.2f;
@@ -255,6 +281,97 @@ namespace ProjectStrike
             }
 
             DrawHud();
+        }
+
+        private void HandleNetworkMessage(ServerEnvelope data)
+        {
+            if (data == null) return;
+            if (data.type == "round_started" ||
+                (data.type == "room_state" && data.room != null && data.room.status == "playing"))
+            {
+                if (!onlineMatchActive) StartOnlineArena();
+                if (data.room != null) ApplyRoomPlayers(data.room.players);
+                else if (network.CurrentRoom != null) ApplyRoomPlayers(network.CurrentRoom.players);
+            }
+            else if (data.type == "world_snapshot")
+                ApplyRoomPlayers(data.players);
+            else if (data.type == "player_moved" && data.player != null)
+                ApplyRemotePlayer(data.player);
+            else if (data.type == "player_eliminated")
+            {
+                if (remotePlayers.TryGetValue(data.playerId, out GameObject avatar))
+                    avatar.SetActive(false);
+            }
+            else if (data.type == "round_ended")
+            {
+                message = "ROUND FINISHED";
+                messageUntil = Time.time + 3f;
+            }
+            else if (data.type == "room_state" && data.room != null &&
+                data.room.status == "waiting" && onlineMatchActive)
+            {
+                onlineMatchActive = false;
+                state = ScreenState.Menu;
+                ClearRemotePlayers();
+            }
+        }
+
+        private void StartOnlineArena()
+        {
+            onlineMatchActive = true;
+            state = ScreenState.Playing;
+            score = 0;
+            ammo = MagazineSize;
+            BuildArena();
+            if (network.CurrentRoom != null && network.CurrentRoom.players != null)
+            {
+                foreach (PlayerData p in network.CurrentRoom.players)
+                {
+                    if (p.id == network.SelfId && p.position != null)
+                    {
+                        player.transform.position = new Vector3(p.position.x, 1.05f, p.position.z);
+                        break;
+                    }
+                }
+                ApplyRoomPlayers(network.CurrentRoom.players);
+            }
+            message = "ONLINE ROUND STARTED";
+            messageUntil = Time.time + 2f;
+        }
+
+        private void ApplyRoomPlayers(PlayerData[] players)
+        {
+            if (players == null) return;
+            foreach (PlayerData data in players)
+                ApplyRemotePlayer(data);
+        }
+
+        private void ApplyRemotePlayer(PlayerData data)
+        {
+            if (data == null || string.IsNullOrEmpty(data.id) || data.id == network.SelfId ||
+                data.position == null) return;
+            if (!remotePlayers.TryGetValue(data.id, out GameObject avatar))
+            {
+                avatar = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+                avatar.name = "Remote Player " + data.name;
+                avatar.transform.localScale = new Vector3(0.72f, 1f, 0.72f);
+                Renderer renderer = avatar.GetComponent<Renderer>();
+                renderer.material.color = data.team == "alpha"
+                    ? new Color(0.2f, 0.55f, 0.95f)
+                    : new Color(0.95f, 0.48f, 0.18f);
+                remotePlayers[data.id] = avatar;
+            }
+            avatar.SetActive(data.alive);
+            Vector3 target = new Vector3(data.position.x, 1f, data.position.z);
+            avatar.transform.position = Vector3.Lerp(avatar.transform.position, target, 0.55f);
+            avatar.transform.rotation = Quaternion.Euler(0f, data.yaw, 0f);
+        }
+
+        private void ClearRemotePlayers()
+        {
+            foreach (GameObject avatar in remotePlayers.Values)
+                if (avatar != null) Destroy(avatar);
+            remotePlayers.Clear();
         }
 
         private void DrawMenu()
@@ -353,7 +470,8 @@ namespace ProjectStrike
             GUI.DrawTexture(new Rect(14, 14, 210, 88), Texture2D.whiteTexture);
             GUI.color = Color.white;
             GUI.Label(new Rect(26, 22, 190, 30), "SCORE  " + score);
-            GUI.Label(new Rect(26, 56, 190, 30), "AMMO  " + ammo + " / " + MagazineSize);
+            int shownAmmo = onlineMatchActive && network != null ? network.ServerAmmo : ammo;
+            GUI.Label(new Rect(26, 56, 190, 30), "AMMO  " + shownAmmo + " / " + MagazineSize);
 
             float cx = Screen.width * 0.5f;
             float cy = Screen.height * 0.5f;
