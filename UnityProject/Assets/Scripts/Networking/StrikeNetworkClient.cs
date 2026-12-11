@@ -22,7 +22,7 @@ namespace ProjectStrike
         public RoomData room;
         public ScoreData score;
         public PlayerData[] players;
-        public string playerId;
+        public PlayerData player;
         public int health;
         public int ammo;
         public Vector3Data direction;
