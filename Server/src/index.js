@@ -31,7 +31,8 @@ const send = (ws, type, data = {}) => {
 };
 const publicPlayer = (p) => ({
   id: p.id, name: p.name, team: p.team, ready: p.ready, connected: p.connected,
-  position: p.position, yaw: p.yaw, health: p.health, eliminations: p.eliminations, alive: p.alive
+  position: p.position, yaw: p.yaw, health: p.health, ammo: p.ammo,
+  eliminations: p.eliminations, alive: p.alive
 });
 const spawnPlayer = (room, player) => {
   const teammates = [...room.players.values()].filter((p) => p.team === player.team);
@@ -236,8 +237,8 @@ function handleMessage(player, message) {
       const elapsed = Math.max(0.02, Math.min(0.25, (t - player.lastMoveAt) / 1000));
       const dx = x - player.position.x, dy = y - player.position.y, dz = z - player.position.z;
       const distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
-      if (distance > 8.5 * elapsed + 0.9)
-        return send(player.ws, "movement_rejected", { reason: "speed_limit" });
+      if (distance > 7.5 * elapsed + 0.3)
+        return send(player.ws, "movement_rejected", { reason: "speed_limit", serverPosition: player.position });
       player.position = { x, y, z };
       player.yaw = ((yaw % 360) + 360) % 360;
       player.lastMoveAt = t;
