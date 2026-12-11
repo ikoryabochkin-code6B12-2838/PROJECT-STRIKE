@@ -363,6 +363,7 @@ namespace ProjectStrike
                     if (p.id == network.SelfId && p.position != null)
                     {
                         player.transform.position = new Vector3(p.position.x, 1.05f, p.position.z);
+                        player.transform.rotation = Quaternion.Euler(0f, p.yaw, 0f);
                         break;
                     }
                 }
