@@ -22,6 +22,11 @@ namespace ProjectStrike
         private Vector2 lastLook;
         private Vector2 moveValue;
         private bool reloadRequested;
+        private StrikeNetworkClient network;
+        private bool showOnlineMenu;
+        private string serverUrlInput = "wss://YOUR-SERVER-HOST";
+        private string playerNameInput = "Player";
+        private string roomCodeInput = "";
 
         private static TrainingRangeBootstrap instance;
 
@@ -34,6 +39,7 @@ namespace ProjectStrike
         private void Awake()
         {
             instance = this;
+            network = gameObject.AddComponent<StrikeNetworkClient>();
             Application.targetFrameRate = 60;
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
         }
@@ -278,13 +284,56 @@ namespace ProjectStrike
             GUI.Label(new Rect(panel.x + 18, panel.y + 112, panel.width - 36, 44),
                 "MOBILE FPS  /  TRAINING PROTOTYPE", subtitle);
 
-            Rect button = new Rect(panel.x + panel.width * 0.18f,
-                panel.y + panel.height * 0.62f, panel.width * 0.64f, 58);
-            if (GUI.Button(button, "START TRAINING"))
-                StartTraining();
+            if (!showOnlineMenu)
+            {
+                Rect button = new Rect(panel.x + panel.width * 0.18f,
+                    panel.y + panel.height * 0.52f, panel.width * 0.64f, 54);
+                if (GUI.Button(button, "START TRAINING")) StartTraining();
+                Rect online = new Rect(button.x, button.y + 64, button.width, 44);
+                if (GUI.Button(online, "ONLINE MATCHES")) showOnlineMenu = true;
+                GUI.Label(new Rect(panel.x + 16, panel.y + panel.height - 38,
+                    panel.width - 32, 24), "Offline practice prototype");
+                return;
+            }
 
-            GUI.Label(new Rect(panel.x + 16, panel.y + panel.height - 56,
-                panel.width - 32, 34), "First build • Offline practice range");
+            float x = panel.x + 18;
+            float w = panel.width - 36;
+            float y = panel.y + 92;
+            float row = Mathf.Clamp(panel.height * 0.085f, 25f, 34f);
+            GUI.Label(new Rect(x, y, w, 22), "SERVER ADDRESS (WSS)");
+            y += 22;
+            serverUrlInput = GUI.TextField(new Rect(x, y, w, row), serverUrlInput);
+            y += row + 4;
+            GUI.Label(new Rect(x, y, w, 20), "PLAYER NAME");
+            y += 20;
+            playerNameInput = GUI.TextField(new Rect(x, y, w, row), playerNameInput);
+            y += row + 5;
+            if (GUI.Button(new Rect(x, y, w, row + 3), "CONNECT"))
+            {
+                network.Configure(serverUrlInput, playerNameInput, "");
+                network.Connect();
+            }
+            y += row + 7;
+            GUI.Label(new Rect(x, y, w, 20), "STATUS: " + network.Status);
+            y += 21;
+            float gap = 5;
+            float bw = (w - gap * 2) / 3;
+            if (GUI.Button(new Rect(x, y, bw, row + 5), "DUEL 1v1")) network.Queue("duel");
+            if (GUI.Button(new Rect(x + bw + gap, y, bw, row + 5), "COMP 5v5")) network.Queue("competitive");
+            if (GUI.Button(new Rect(x + (bw + gap) * 2, y, bw, row + 5), "BOMB 5v5")) network.Queue("bomb");
+            y += row + 8;
+            GUI.Label(new Rect(x, y, w, 20), "PRIVATE ROOM CODE");
+            y += 20;
+            roomCodeInput = GUI.TextField(new Rect(x, y, w, row), roomCodeInput);
+            y += row + 5;
+            if (GUI.Button(new Rect(x, y, bw, row + 3), "CREATE DUEL")) network.CreateRoom("duel");
+            if (GUI.Button(new Rect(x + bw + gap, y, bw, row + 3), "JOIN ROOM")) network.JoinRoom(roomCodeInput);
+            if (GUI.Button(new Rect(x + (bw + gap) * 2, y, bw, row + 3), "CANCEL")) network.CancelQueue();
+            y += row + 6;
+            if (GUI.Button(new Rect(x, y, w, row + 2), "BACK")) showOnlineMenu = false;
+            if (!string.IsNullOrEmpty(network.RoomId))
+                GUI.Label(new Rect(x, panel.y + panel.height - 26, w, 22),
+                    "ROOM: " + network.RoomId + "  MODE: " + network.CurrentMode);
         }
 
         private void DrawHud()
@@ -310,6 +359,26 @@ namespace ProjectStrike
                 Screen.height - buttonSize * 2f - 42, buttonSize, 48);
             if (GUI.Button(reload, "RELOAD"))
                 Reload();
+
+            if (network != null && network.CurrentRoom != null)
+            {
+                RoomData room = network.CurrentRoom;
+                GUI.Label(new Rect(14, 108, 310, 26),
+                    "ONLINE " + room.mode.ToUpperInvariant() + "  " + room.status.ToUpperInvariant());
+                GUI.Label(new Rect(14, 134, 310, 24),
+                    "ROUND " + room.round + "  " + room.score.alpha + " : " + room.score.bravo);
+                float onlineButtonW = Mathf.Clamp(Screen.width * 0.16f, 100f, 150f);
+                if (GUI.Button(new Rect(14, Screen.height - 94, onlineButtonW, 38), "READY"))
+                    network.SetReady(true);
+                if (GUI.Button(new Rect(14, Screen.height - 50, onlineButtonW, 38), "LEAVE"))
+                    network.LeaveRoom();
+                if (room.objective != null && room.objective.state == "idle" &&
+                    GUI.Button(new Rect(onlineButtonW + 24, Screen.height - 94, onlineButtonW, 38), "PLANT"))
+                    network.PlantObjective();
+                if (room.objective != null && room.objective.state == "active" &&
+                    GUI.Button(new Rect(onlineButtonW + 24, Screen.height - 94, onlineButtonW, 38), "DEFUSE"))
+                    network.DefuseObjective();
+            }
 
             if (Time.time < messageUntil)
             {
