@@ -6,7 +6,7 @@ This folder contains the first Unity gameplay scripts. The existing browser vers
 
 - Runtime-generated practice arena with walls and lane markings
 - First-person player with CharacterController movement
-- Four non-graphic practice targets and a score counter
+- Four static practice targets plus three moving practice bots, with a score counter
 - Main menu, crosshair, ammo display, firing and reload
 - Android touch input: left half moves, right half looks; FIRE and RELOAD are on-screen
 - Desktop testing: WASD to move, hold right mouse button to look, left mouse button to fire, R to reload
@@ -14,7 +14,7 @@ This folder contains the first Unity gameplay scripts. The existing browser vers
 ## Create and run it
 
 1. Install Unity Hub.
-2. Install a current Unity LTS editor and add **Android Build Support**, including Android SDK & NDK Tools and OpenJDK.
+2. Install a current Unity LTS editor and add **Android Build Support**, including Android SDK & NDK Tools and OpenJDK. In **Project Settings → Player → Other Settings**, set **Active Input Handling** to **Input Manager (Old)** or **Both** because this prototype currently reads the legacy input API.
 3. In Unity Hub, create a **3D (Built-In Render Pipeline)** project named `PROJECT-STRIKE`.
 4. Copy the contents of this repository's `UnityProject/Assets` folder into the new project's `Assets` folder.
 5. In Unity, create a new empty scene. Create an empty GameObject named `Game Bootstrap`.
@@ -32,7 +32,7 @@ This folder contains the first Unity gameplay scripts. The existing browser vers
 ## Next milestones
 
 - Improve the visual environment and add original low-poly art
-- Add practice bot movement and round logic
+- Add bot variety, round logic and objective practice
 - Add settings, sound and optimized mobile effects
 - Profile on real Android hardware
 
