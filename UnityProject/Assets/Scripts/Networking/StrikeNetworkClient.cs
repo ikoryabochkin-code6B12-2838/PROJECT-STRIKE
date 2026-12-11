@@ -51,6 +51,7 @@ namespace ProjectStrike
         public Vector3Data position;
         public float yaw;
         public int health;
+        public int ammo;
         public int eliminations;
         public bool alive;
     }
@@ -216,6 +217,7 @@ namespace ProjectStrike
                 if (p.id != SelfId) continue;
                 Team = p.team ?? "";
                 LocalHealth = p.health;
+                ServerAmmo = p.ammo;
                 break;
             }
         }
