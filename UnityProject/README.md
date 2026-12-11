@@ -9,7 +9,8 @@ This folder contains the first Unity gameplay scripts. The existing browser vers
 - Four static practice targets plus three moving practice bots, with a score counter
 - Main menu, crosshair, ammo display, firing and reload
 - Android touch input: left half moves, right half looks; FIRE and RELOAD are on-screen
-- Online menu client scaffold: WebSocket connect, duel/competitive/bomb matchmaking requests, private-room create/join, ready/leave, and objective event buttons
+- Online lobby and basic match loop: WebSocket connection, duel/competitive/objective queues, private rooms, team spawns, round state and score
+- Basic player replication: client movement updates, remote placeholder avatars, server-checked fire events, health, ammo and eliminations
 - Desktop testing: WASD to move, hold right mouse button to look, left mouse button to fire, R to reload
 
 ## Create and run it
@@ -31,7 +32,7 @@ This folder contains the first Unity gameplay scripts. The existing browser vers
 4. Choose DUEL, COMP or BOMB to send a matchmaking request. Private rooms can be created or joined with the room code shown by the server.
 5. Keep `SERVER_JOIN_SECRET` empty for the first connection test, or add a proper authentication flow before enabling it.
 
-**Important current limits:** this is a lobby/protocol integration, not yet a playable network FPS. Player movement, camera state, shots, hit validation, team spawn points, reconnects, persistent accounts, rating and anti-cheat are not synchronized/implemented. The online buttons only exercise the server's current room and objective events. The server is not deployed by this repository, so a public `wss://` endpoint must be configured before connecting. Do not expose a production server until authentication, rate limits and server-side combat validation are implemented.
+**Important current limits:** this is an early playable-network prototype, not a finished competitive FPS. Movement is simulated locally and checked by basic server speed/bounds rules; it is not full server-side physics. Hit checks are simplified and do not yet include map occlusion, latency compensation, detailed hitboxes or robust anti-cheat. The objective buttons are abstract events, not physical bomb sites with interaction zones. Player avatars are placeholders. Accounts, persistent rating, reconnects, moderation and a database are not implemented. The server is not deployed by this repository, so a public `wss://` endpoint must be configured before connecting. Do not expose a production ranked server yet.
 
 ## Android build
 
@@ -44,7 +45,9 @@ This folder contains the first Unity gameplay scripts. The existing browser vers
 ## Next milestones
 
 - Improve the visual environment and add original low-poly art
-- Add bot variety, round logic and objective practice
+- Add real map geometry, objective sites and interaction zones
+- Replace placeholder player avatars with original character models and animations
+- Add secure accounts, reconnects, persistent profiles and rating
 - Add settings, sound and optimized mobile effects
 - Profile on real Android hardware
 
