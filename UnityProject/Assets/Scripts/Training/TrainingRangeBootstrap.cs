@@ -27,6 +27,7 @@ namespace ProjectStrike
         private string serverUrlInput = "wss://YOUR-SERVER-HOST";
         private string playerNameInput = "Player";
         private string roomCodeInput = "";
+        private Vector2 onlineScroll;
 
         private static TrainingRangeBootstrap instance;
 
@@ -296,9 +297,12 @@ namespace ProjectStrike
                 return;
             }
 
-            float x = panel.x + 18;
-            float w = panel.width - 36;
-            float y = panel.y + 92;
+            float x = 0;
+            float w = panel.width - 56;
+            GUI.BeginScrollView(new Rect(panel.x + 10, panel.y + 90,
+                panel.width - 20, panel.height - 102), onlineScroll,
+                new Rect(0, 0, w, 410));
+            float y = 0;
             float row = Mathf.Clamp(panel.height * 0.085f, 25f, 34f);
             GUI.Label(new Rect(x, y, w, 22), "SERVER ADDRESS (WSS)");
             y += 22;
@@ -332,8 +336,15 @@ namespace ProjectStrike
             y += row + 6;
             if (GUI.Button(new Rect(x, y, w, row + 2), "BACK")) showOnlineMenu = false;
             if (!string.IsNullOrEmpty(network.RoomId))
-                GUI.Label(new Rect(x, panel.y + panel.height - 26, w, 22),
-                    "ROOM: " + network.RoomId + "  MODE: " + network.CurrentMode);
+            {
+                GUI.Label(new Rect(x, y, w, 22),
+                    "ROOM CODE: " + network.RoomId + "  MODE: " + network.CurrentMode);
+                y += 24;
+                if (GUI.Button(new Rect(x, y, bw, row + 3), "READY")) network.SetReady(true);
+                if (GUI.Button(new Rect(x + bw + gap, y, bw, row + 3), "LEAVE ROOM")) network.LeaveRoom();
+                if (GUI.Button(new Rect(x + (bw + gap) * 2, y, bw, row + 3), "DISCONNECT")) network.Disconnect();
+            }
+            GUI.EndScrollView();
         }
 
         private void DrawHud()
