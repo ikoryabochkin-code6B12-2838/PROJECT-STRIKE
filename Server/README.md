@@ -2,14 +2,16 @@
 
 This is the first backend scaffold for realtime matchmaking and match-room state. It is intentionally separate from the Unity client and the existing browser game.
 
-## Included in this first server milestone
+## Included in this prototype milestone
 
 - WebSocket endpoint and HTTP health endpoint at `/health`
 - Match queues for 1v1 duel and 5v5 competitive / objective modes
 - Private room creation and joining by room code
-- Team assignment, ready state, round state and score
-- Abstract in-game objective events: one team activates the objective, the other secures it
-- Server-owned room state; client score claims are not trusted
+- Team assignment, team spawn lanes, ready state, rounds and score
+- Client movement updates with arena bounds, update-rate and speed checks
+- Server-side fire cooldown, ammo, simplified hit checks, health and eliminations
+- Room snapshots and remote-player position updates
+- Abstract objective events: one team activates the objective, the other secures it
 
 ## Run locally
 
@@ -36,15 +38,28 @@ Connect to `ws://HOST:2567`. The server sends `hello`. Then send:
 {"type":"create_room","mode":"duel"}
 {"type":"join_room","roomId":"ROOMCODE"}
 {"type":"ready","value":true}
+{"type":"move","x":0,"y":0,"z":4,"yaw":0}
+{"type":"fire","dx":0,"dy":0,"dz":1}
+{"type":"reload"}
 {"type":"leave_room"}
 {"type":"ping"}
 ```
 
 For objective mode, the server accepts `plant_objective` from team alpha and `defuse_objective` from team bravo while a round is active. These are abstract game events; Unity must later enforce the interaction zones and animation locally while the server validates timing and state.
 
-## Unity integration still required
+## Current gameplay limitations
 
-The current Unity prototype does not connect to this server yet. The next client milestone is a connection manager, lobby UI, queue buttons, room state replication, and reconnect handling. Real player movement, firing, hit validation, latency compensation and anti-cheat must be implemented as server-authoritative gameplay before public competitive matches.
+The Unity prototype now has a WebSocket client and a basic online arena loop: local movement is sent to the server, other players are shown as simple capsule avatars, and fire events are checked by the server against current player positions. Health, ammo and eliminations are server-owned.
+
+This is still an early gameplay prototype, not a production competitive shooter:
+- Player movement is client-simulated and only checked against basic speed and arena bounds; it is not full server-side physics.
+- Hit checks are simplified distance-to-ray checks. There is no map occlusion, lag compensation, detailed hitboxes or robust anti-cheat.
+- The objective buttons are abstract events; there are no physical objective sites, proximity checks, interaction animations or map-specific rules yet.
+- Player models are placeholder capsules. No final art, sound, weapon animation or polished HUD is included.
+- There is no account system, persistent profile, rating, reconnect flow, moderation or database.
+- Private-room and matchmaking state is in memory and disappears when the server restarts.
+
+Do not use this prototype as a public ranked service. Add secure account tokens, abuse protection, full server-side simulation and testing before production deployment.
 
 ## Deployment and production requirements
 
