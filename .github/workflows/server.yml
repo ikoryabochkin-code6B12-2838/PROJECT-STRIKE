@@ -1,0 +1,28 @@
+name: Server checks
+
+on:
+  push:
+    paths:
+      - "Server/**"
+      - ".github/workflows/server.yml"
+  pull_request:
+    paths:
+      - "Server/**"
+      - ".github/workflows/server.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        working-directory: Server
+        run: npm install
+      - name: Run multiplayer smoke test
+        working-directory: Server
+        run: npm test
