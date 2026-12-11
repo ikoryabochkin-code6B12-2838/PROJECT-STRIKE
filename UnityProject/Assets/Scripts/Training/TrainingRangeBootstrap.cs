@@ -136,6 +136,11 @@ namespace ProjectStrike
                 CreateTarget(new Vector3(x, 1.1f, 15f - (i % 2) * 2f));
             }
 
+            // Moving practice bots add a simple tracking challenge.
+            CreatePatrolBot(new Vector3(-3.2f, 1.1f, 12f), new Color(0.18f, 0.62f, 0.88f));
+            CreatePatrolBot(new Vector3(0f, 1.1f, 16f), new Color(0.22f, 0.78f, 0.58f));
+            CreatePatrolBot(new Vector3(3.2f, 1.1f, 13f), new Color(0.72f, 0.48f, 0.9f));
+
             GameObject playerObject = new GameObject("Player");
             playerObject.transform.position = new Vector3(0, 1.05f, 2);
             CharacterController cc = playerObject.AddComponent<CharacterController>();
@@ -173,6 +178,17 @@ namespace ProjectStrike
             target.transform.localScale = new Vector3(0.8f, 1.1f, 0.55f);
             target.GetComponent<Renderer>().material.color = new Color(0.88f, 0.34f, 0.18f);
             target.AddComponent<TrainingTarget>();
+        }
+
+        private void CreatePatrolBot(Vector3 position, Color color)
+        {
+            GameObject bot = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            bot.name = "Moving Practice Bot";
+            bot.transform.position = position;
+            bot.transform.localScale = new Vector3(0.72f, 1.05f, 0.58f);
+            bot.GetComponent<Renderer>().material.color = color;
+            bot.AddComponent<TrainingTarget>();
+            bot.AddComponent<PatrolTrainingBot>();
         }
 
         private void CreateWall(string name, Vector3 position, Vector3 scale)
